@@ -68,6 +68,7 @@ let package = Package(
                 "CartouchePickerMeasures.swift",
                 "CartouchePlayTime.swift",
                 "CartouchePlayerInfo.swift",
+                "CartouchePrewarmUpload.swift",
                 "CartoucheProblemReport.swift",
                 "CartoucheRelease.swift",
                 "CartoucheReleaseNotes.swift",
