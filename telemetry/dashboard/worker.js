@@ -127,6 +127,8 @@ export const SESSION = [
   "dlc",
   "otherAudio",
   "mods",
+  "mii.heads",
+  "mii.miis",
   "album.saved",
   "album.failed",
   "end.kind",

@@ -69,6 +69,10 @@ enum Gallery {
         case consoleSystem = "console-system", consoleStorage = "console-storage", consoleMeasures = "console-measures"
         case consoleReport = "console-report", consoleGuide = "console-guide", consoleFirstGame = "console-first-game"
         case consoleSavesOffer = "console-saves-offer"
+        // The System page's files of the player's console: the Mii heads
+        // of the Switch and 12 Miis in nxnative's own folder of them
+        // (decision 182).
+        case consoleFiles = "console-files"
         // What the window's height leaves out: the settings' Builds tab, and
         // the storage page down to the games on this Mac, in a window as
         // tall as it. The Builds tab again, an iPhone 15 paired in place of
@@ -133,7 +137,8 @@ enum Gallery {
             [.console, .consoleLibrary, .consoleSettings, .consoleSettingsLanguages, .consoleSettingsUnlisted, .consoleInfo,
              .consoleSheet, .consoleSheetNewer, .consoleSaves,
              .consoleSwitchSave, .consoleGameLog, .consoleMods, .consoleAlbum, .consoleSystem, .consoleStorage, .consoleMeasures,
-             .consoleReport, .consoleGuide, .consoleFirstGame, .consoleSavesOffer].contains(self)
+             .consoleReport, .consoleGuide, .consoleFirstGame, .consoleSavesOffer,
+             .consoleFiles].contains(self)
         }
 
         /// Whether the page is a game's whole sheet, in a window as tall.
@@ -193,7 +198,7 @@ enum Gallery {
             // down to its last steps.
             case .consoleReport: return CGSize(width: 1024, height: 1500)
             // The whole System page, down to Report a problem.
-            case .consoleSystem: return CGSize(width: 1024, height: 980)
+            case .consoleSystem: return CGSize(width: 1024, height: 1080)
             // The game building, the games built, and what the batch said.
             case .activitySplit: return CGSize(width: 1024, height: 1060)
             // The sheet down to its build: why it is up to date, and the
@@ -316,7 +321,7 @@ enum Gallery {
         case .console, .consoleLibrary, .consoleSettings, .consoleSettingsLanguages, .consoleSettingsUnlisted, .consoleInfo,
              .consoleSheet, .consoleSheetNewer, .consoleSaves, .consoleSwitchSave,
              .consoleGameLog, .consoleMods, .consoleAlbum, .consoleSystem, .consoleStorage, .consoleMeasures, .consoleReport,
-             .consoleGuide, .consoleFirstGame, .consoleSavesOffer:
+             .consoleGuide, .consoleFirstGame, .consoleSavesOffer, .consoleFiles:
             ConsoleGallery.prepare(language: L10n.code, newer: page == .consoleSheetNewer,
                                    firstGame: page == .consoleGuide || page == .consoleFirstGame,
                                    savesOffer: page == .consoleSavesOffer,
@@ -331,7 +336,7 @@ enum Gallery {
                                          showingSaves: page.savesPage,
                                          showingSystem: page == .consoleSystem, showingStorage: page == .consoleStorage,
                                          showingMeasures: page == .consoleMeasures, showingReport: page == .consoleReport,
-                                         showingGuide: page == .consoleGuide), model)
+                                         showingGuide: page == .consoleGuide, showingConsoleFiles: page == .consoleFiles), model)
         case .gameAfterConsole:
             // The console first, in the window, as the player had it.
             ConsoleGallery.prepare(language: L10n.code)
