@@ -248,6 +248,9 @@ const session = object(
     // How many mods the game took (launcher/Sources/CartoucheMods.swift),
     // never their names.
     mods: integer(1, 64),
+    // How many of the cheats the player ticked the game ran
+    // (launcher/Sources/CartoucheCheats.swift), never their names.
+    cheats: integer(1, 256),
     // The Miis of a game that asked for them: whose heads it drew, the
     // player's own console files or nxnative's blank stand-in, and how many
     // of the console's own Miis it listed (launcher/Sources/CartoucheConsoleFiles.swift).

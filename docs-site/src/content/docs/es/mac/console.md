@@ -33,6 +33,10 @@ Sin una carpeta de partidas guardadas elegida por ti, Cartouche Builder guarda l
 
 La ficha de un juego también tiene **Mods** en el Mac, como en el iPhone ([La ficha de un juego](/es/iphone/game-sheet/#mods)): añade un mod desde una carpeta o un ZIP de este Mac, actívalo o desactívalo y fija el orden. Un mod que también cambia el código del juego, con una carpeta `exefs`, aún no funciona en el Mac: Cartouche lo dice y lo deja fuera. Los mods del Mac se quedan en este Mac.
 
+## Trucos
+
+La ficha de un juego también tiene **Trucos** en el Mac, como en el iPhone ([La ficha de un juego](/es/iphone/game-sheet/#trucos)): añade el archivo de trucos del juego desde este Mac, como `.txt`, como carpeta o como ZIP, y marca los trucos que quieras. En el Mac, un truco que cambia el código del juego también funciona. Los trucos del Mac se quedan en este Mac.
+
 ## Álbum
 
 La ficha de un juego también muestra su **Álbum** en el Mac, como en el iPhone ([La ficha de un juego](/es/iphone/game-sheet/#álbum)): las capturas que el juego guardó desde su modo foto, que nxnative guarda en la carpeta Imágenes de este Mac, en `nxnative`, en una carpeta para cada juego. **Guardar en Fotos**, **Compartir** y **Mostrar en el Finder** para cada captura o para todas; **Eliminar** lleva una captura a la Papelera.

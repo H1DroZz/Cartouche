@@ -15,7 +15,7 @@ The pictures your games save to their album stay on your device: Cartouche adds 
 
 After each game, Cartouche sends what nxnative measured while it ran, so that games run better on iPhone, iPad and Mac:
 
-- **For each game session:** frame rate, frame and graphics times, stutters, shader preparation, memory, heat and power, how many mods were on, how many pictures the game saved to its album, whether the game had the Mii heads of your own console and how many of its Miis it read, and how the session ended.
+- **For each game session:** frame rate, frame and graphics times, stutters, shader preparation, memory, heat and power, how many mods and cheats were on, how many pictures the game saved to its album, whether the game had the Mii heads of your own console and how many of its Miis it read, and how the session ended.
 - **About your device:** its model, iOS version, language and memory limit, Cartouche's version, and a random number of this copy of Cartouche.
 - **Cartouche's own events:** starts, installs, updates, renewals and sign-ins, as counts and results.
 

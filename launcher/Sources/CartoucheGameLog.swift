@@ -187,6 +187,9 @@ struct CartoucheGameMeasures: Codable, Equatable {
     /// How many mods the game took (DM_ROMFS_OVERLAY, CartoucheMods): none
     /// without one.
     var mods: Int?
+    /// How many of the cheats the player ticked the game ran (DM_CHEATS,
+    /// CartoucheCheats): none without one.
+    var cheats: Int?
     /// The Miis of a game that asked for them: whose model data drew their
     /// heads, and how many of the console's own Miis it listed
     /// (CartoucheConsoleFiles). Absent for a game that never did.
@@ -328,6 +331,7 @@ struct CartoucheGameLogReader {
     private var layout: Layout?
     private var dlc = false
     private var mods: Int?
+    private var cheats: Int?
     /// The Mii heads' model data the game mounted: the player's own, or
     /// nxnative's stand-in; and the Mii database it opened, with the
     /// console's own Miis it read.
@@ -425,6 +429,10 @@ struct CartoucheGameLogReader {
         } else if line.contains(" env " + CartoucheModsLine.key + "=") {
             // The mods the game took, as nxnative read them in its env.txt.
             mods = CartoucheModsLine.count(inLogLine: line)
+        } else if line.hasPrefix("cheats: ") || line.contains(" cheats: ") {
+            // The cheats the game ran, as nxnative counted them once it read
+            // the file of its build; again after "Reload cheats" on the Mac.
+            if let count = CartoucheCheatsLine.count(inLogLine: line) { cheats = count }
         } else if line.contains("mii: ") || line.contains("fs mount system data ") {
             readMii(line)
         } else if line.contains("album::Save") {
@@ -781,6 +789,7 @@ struct CartoucheGameLogReader {
         }
         measures.dlc = dlc
         measures.mods = mods
+        measures.cheats = cheats
         let heads = miiHeadsOwn ? "console" : miiHeadsBlank ? "blank" : nil
         let miis = consoleMiis ?? (miiDatabaseOpened ? 0 : nil)
         if heads != nil || miis != nil {

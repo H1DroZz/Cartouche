@@ -78,6 +78,7 @@ final class CartoucheTelemetryReportTests: XCTestCase {
         measures.display = .init(tv: false, foldSplit: true)
         measures.dlc = true
         measures.mods = 2
+        measures.cheats = 3
         measures.mii = .init(heads: "console", miis: 12)
         measures.album = .init(saved: 3, failed: 1)
         measures.end = .init(kind: "crash", signal: 6, pc: "__pthread_kill+0x8", lr: "pthread_kill+0x10c", cause: "gpuLost")

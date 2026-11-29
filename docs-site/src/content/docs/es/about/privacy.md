@@ -15,7 +15,7 @@ Las capturas que tus juegos guardan en su álbum se quedan en tu dispositivo: Ca
 
 Después de cada juego, Cartouche envía lo que nxnative midió mientras funcionaba, para que los juegos funcionen mejor en iPhone, iPad y Mac:
 
-- **Por cada sesión de juego:** fotogramas por segundo, tiempos de fotograma y de gráficos, tirones, preparación de shaders, memoria, temperatura y energía, cuántos mods estaban activados, cuántas capturas guardó el juego en su álbum, si el juego tenía las caras de los Mii de tu propia consola y cuántos de sus Mii leyó, y cómo terminó la sesión.
+- **Por cada sesión de juego:** fotogramas por segundo, tiempos de fotograma y de gráficos, tirones, preparación de shaders, memoria, temperatura y energía, cuántos mods estaban activados y cuántos trucos marcados, cuántas capturas guardó el juego en su álbum, si el juego tenía las caras de los Mii de tu propia consola y cuántos de sus Mii leyó, y cómo terminó la sesión.
 - **Sobre tu dispositivo:** su modelo, su versión de iOS, su idioma y su límite de memoria, la versión de Cartouche, y un número aleatorio de esta copia de Cartouche.
 - **Los propios eventos de Cartouche:** inicios, instalaciones, actualizaciones, renovaciones e inicios de sesión, como recuentos y resultados.
 

@@ -180,7 +180,9 @@ struct CartoucheGameSheetView: View {
     static var galleryToSaves: ((@escaping @MainActor () -> Void) async -> Void)?
     /// Whether it goes to the row of its mods, just below, instead.
     static var galleryToMods = false
-    /// Whether it goes to the row of its album, below its mods, instead.
+    /// Whether it goes to the row of its cheats, below its mods, instead.
+    static var galleryToCheats = false
+    /// Whether it goes to the row of its album, below its cheats, instead.
     static var galleryToAlbum = false
     #endif
 
@@ -243,6 +245,9 @@ struct CartoucheGameSheetView: View {
                     CartoucheSavesSection(target: game.target, isRunning: actions.isRunning(app), switchGame: game)
                     // Its mods, kept with its saves (CartoucheModsView).
                     CartoucheModsSection(game: game, isRunning: actions.isRunning(app))
+                    // Its cheats, kept with them, for the build installed
+                    // (CartoucheCheatsView).
+                    CartoucheCheatsSection(game: game, isRunning: actions.isRunning(app))
                 }
 
                 // The pictures the game saved to its album, once it saved
@@ -342,7 +347,8 @@ struct CartoucheGameSheetView: View {
             // once the game's saves are on the sheet.
             .task(id: entry.app != nil) {
                 guard entry.app != nil, let toSaves = Self.galleryToSaves else { return }
-                let row = Self.galleryToAlbum ? CartoucheAlbumSection.row
+                let row = Self.galleryToCheats ? CartoucheCheatsSection.row
+                    : Self.galleryToAlbum ? CartoucheAlbumSection.row
                     : Self.galleryToMods ? CartoucheModsSection.row : CartoucheSavesSection.switchRow
                 await toSaves { reader.scrollTo(row, anchor: .center) }
             }
@@ -363,7 +369,8 @@ struct CartoucheGameSheetView: View {
                                        version: CartoucheInstalledBuilds.installedBuild(of: app).version,
                                        isSwitch2: entry.platform == "switch2", target: target,
                                        makeTarget: { actions.savesToImport(of: app) },
-                                       isRunningNow: { actions.isRunning(app) })
+                                       isRunningNow: { actions.isRunning(app) },
+                                       bundle: app.appInfo.bundlePath().map { URL(fileURLWithPath: $0, isDirectory: true) })
     }
 
     // MARK: Header

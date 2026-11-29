@@ -15,7 +15,7 @@ Die Bilder, die deine Spiele in ihrem Album sichern, bleiben auf deinem Gerät: 
 
 Nach jedem Spiel sendet Cartouche, was nxnative während des Spiels gemessen hat, damit Spiele auf iPhone, iPad und Mac besser laufen:
 
-- **Für jede Spielsitzung:** Bildrate, Frame- und Grafikzeiten, Ruckler, Shader-Vorbereitung, Arbeitsspeicher, Wärme und Energie, wie viele Mods eingeschaltet waren, wie viele Bilder das Spiel in seinem Album gesichert hat, ob das Spiel die Mii-Köpfe deiner eigenen Konsole hatte und wie viele ihrer Miis es gelesen hat, und wie die Sitzung endete.
+- **Für jede Spielsitzung:** Bildrate, Frame- und Grafikzeiten, Ruckler, Shader-Vorbereitung, Arbeitsspeicher, Wärme und Energie, wie viele Mods eingeschaltet und wie viele Cheats angehakt waren, wie viele Bilder das Spiel in seinem Album gesichert hat, ob das Spiel die Mii-Köpfe deiner eigenen Konsole hatte und wie viele ihrer Miis es gelesen hat, und wie die Sitzung endete.
 - **Über dein Gerät:** sein Modell, seine iOS-Version, Sprache und Speichergrenze, die Version von Cartouche und eine Zufallsnummer dieser Kopie von Cartouche.
 - **Die eigenen Ereignisse von Cartouche:** Starts, Installationen, Updates, Erneuerungen und Anmeldungen, als Zählungen und Ergebnisse.
 

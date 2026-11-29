@@ -421,6 +421,18 @@ final class CartoucheGameLogTests: XCTestCase {
         XCTAssertNil(measures(session).mods)
     }
 
+    /// The cheats the game ran, from the line nxnative writes once it read
+    /// the file of its build (CartoucheCheats): their number, never their
+    /// names; the last count after "Reload cheats" on the Mac.
+    func testTheCheatsTheGameRanAreCounted() {
+        let read = "[dm] cheats: /var/mobile/Containers/Data/Application/5A3C/Documents/cheats/DF154E1D08E39646.txt: build DF154E1D08E39646: 6 cheats (1 master, 3 on, 1 broken, 5 runnable)"
+        XCTAssertEqual(measures(read + "\n" + session).cheats, 3)
+        let reloaded = read + "\n" + read.replacingOccurrences(of: "3 on", with: "2 on")
+        XCTAssertEqual(measures(reloaded).cheats, 2)
+        XCTAssertNil(measures("[dm] cheats: off (neither DM_CHEATS nor DM_ROOT is set)\n" + session).cheats)
+        XCTAssertNil(measures(session).cheats)
+    }
+
     /// The Miis of a game, from nxnative's lines (hle_mii.c, hle_fs.c):
     /// heads from the player's own console files, or from nxnative's blank
     /// stand-in; the console's Miis it listed, 0 without them; nothing for a

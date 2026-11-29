@@ -94,6 +94,8 @@ struct CartoucheReport: Codable, Equatable, Sendable {
         case saves
         /// Adding a game's mods, or changing them.
         case mods
+        /// Adding a game's cheats, or changing them.
+        case cheats
         /// Adding the player's console files, or removing them
         /// (CartoucheConsoleFiles).
         case consoleFiles
