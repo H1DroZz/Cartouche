@@ -136,4 +136,5 @@ The decisions that are files of this folder, by number, as [`index.py`](index.py
 | [205](205.md) | 2026-12-01 | nxnative-nobc's developers get a weekly page of their own, as nxnative's do |
 | [206](206.md) | 2026-12-01 | One Cloudflare token for each use, and none of the owner's own account |
 | [207](207.md) | 2026-12-01 | A game started in Cartouche's place pauses too as it loses its last controller, under a screen of Cartouche's own |
+| [208](208.md) | 2026-12-01 | A game starts when the controller connects, by an automation of Shortcuts that its Siri and Home Screen page guides |
 <!-- end of the list -->
