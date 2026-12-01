@@ -6,8 +6,9 @@
 //  the console or in Cartouche's place (CartoucheGameActions.swift, which
 //  calls prepareStart): nxnative's switch for its settings screen, the file
 //  of its session events, the mods, the cheats and the amiibo of its
-//  sheet, its language, other apps' sound, nxnative's texts, the player's console
-//  files and its sending of its shader list; and the data folder it starts
+//  sheet, its language, other apps' sound, nxnative's texts, the player's
+//  console files, its sending of its shader list and the newest list of
+//  nxnative's (CartoucheGamePrewarm.swift); and the data folder it starts
 //  with, and its home as LiveContainer sets it. Apart from the game
 //  actions, which grow no longer (decision 198).
 //
@@ -20,13 +21,17 @@ extension CartoucheGameActions {
     /// player turned on in its sheet, the cheats ticked there and the
     /// amiibo chosen there, the game's language, other apps' sound, nxnative's texts in Cartouche's
     /// language, its sending of the game's shader list, as the measurements
-    /// switch says, and the player's console files.
-    static func prepareStart(of app: LCAppModel, showingSettings: Bool) throws {
+    /// switch says, the player's console files, and the newest list of the
+    /// pipelines it prepares before its first image, waited for a few
+    /// seconds at most.
+    static func prepareStart(of app: LCAppModel, showingSettings: Bool) async throws {
         let container = dataFolder(of: app)
         // Only an nxnative game reads it.
         guard let bundle = app.appInfo.bundlePath(),
               FileManager.default.fileExists(atPath: (bundle as NSString).appendingPathComponent("dm")),
               let container else { return }
+        // Asked for while the rest is prepared (CartouchePrewarmList).
+        let prewarmList = askPrewarmList(of: app, container: container)
         try CartoucheStartSwitch.write(showingSettings: showingSettings, home: container.containerURL)
         // The file nxnative tells how the game started and ended in, which
         // its measurements read (CartoucheSessionEvents): without it, they
@@ -60,6 +65,7 @@ extension CartoucheGameActions {
         giveTexts(of: app, container: container)
         giveConsoleFiles(of: app, container: container)
         followMeasures(of: app, container: container)
+        if let prewarmList { await CartouchePrewarmList.wait(for: prewarmList, upTo: CartouchePrewarmList.wait) }
     }
 
     /// The player's console files, the Miis' heads and their Miis, which
@@ -85,7 +91,7 @@ extension CartoucheGameActions {
     /// Whether the games may send what leaves the iPhone with them: the
     /// player's switch, System › Game measurements. Without measurements
     /// (before iOS 17), nothing goes.
-    private static var measuresOn: Bool {
+    static var measuresOn: Bool {
         guard #available(iOS 17.0, *) else { return false }
         return CartoucheTelemetry.shared.isOn
     }
