@@ -128,6 +128,9 @@ jobs:
       # (.github/ci-failures/README.md).
       - name: The CI's failures, test by test
         run: .venv/bin/python -m unittest discover -s .github/ci-failures -v
+      # A test job that ran no test fails (.github/test-counts/count_tests.py).
+      - name: The tests ran
+        run: .venv/bin/python -m unittest discover -s .github/test-counts -v
       # Each decision's file has its number, title, date and reasons, and the
       # list of docs/decisions/README.md says what they say.
       - name: The list of decisions
