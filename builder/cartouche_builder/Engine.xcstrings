@@ -3181,6 +3181,36 @@
         }
       }
     },
+    "cli.take_in" : {
+      "comment" : "Terminal (cli.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Builds, die die Befehle von nxnative neben den Dateien der Spiele erstellt haben, in den Spieleordner kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "copy into the games folder the builds nxnative's own commands made beside the games' files"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "copiar a la carpeta de juegos las compilaciones que los comandos de nxnative hicieron junto a los archivos de los juegos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "copier dans le dossier des jeux les constructions faites par les commandes de nxnative à côté des fichiers des jeux"
+          }
+        }
+      }
+    },
     "cli.unknown_key" : {
       "comment" : "Terminal (cli.py)",
       "extractionState" : "manual",
@@ -4527,6 +4557,276 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xcode {found} est plus ancien que Xcode {wanted}, dont nxnative utilise le compilateur Metal pour les shaders : mettez Xcode à jour dans l'App Store (la page « Outils du Mac » le fait avec vous)."
+          }
+        }
+      }
+    },
+    "handmade.batch" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Build hat begonnen: Das Kopieren stoppt und geht danach weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A batch began: the copy stops, and goes on after it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó una compilación: la copia se detiene y seguirá después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une construction a commencé : la copie s'arrête, et reprendra après."
+          }
+        }
+      }
+    },
+    "handmade.failed" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: Das Kopieren ist fehlgeschlagen ({error})."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: the copy failed ({error})."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: la copia falló ({error})."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} : la copie a échoué ({error})."
+          }
+        }
+      }
+    },
+    "handmade.later" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: Ein Build läuft gerade; wird danach kopiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: a batch builds now; copied after it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: hay una compilación en curso; se copia después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} : une construction est en cours ; copié après elle."
+          }
+        }
+      }
+    },
+    "handmade.no_room" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: Nicht genug Platz im Spieleordner ({needed} GB nötig, {free} GB frei)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: not enough room in the games folder ({needed} GB needed, {free} GB free)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: no hay espacio suficiente en la carpeta de juegos (se necesitan {needed} GB, hay {free} GB libres)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} : pas assez de place dans le dossier des jeux ({needed} Go nécessaires, {free} Go libres)."
+          }
+        }
+      }
+    },
+    "handmade.open" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: Das Spiel ist aus seiner App im Spieleordner geöffnet; wird kopiert, sobald es endet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: the game is open from its app in the games folder; copied once it ends."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: el juego está abierto desde su app de la carpeta de juegos; se copia cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} : le jeu est ouvert depuis son app du dossier des jeux ; copié une fois fermé."
+          }
+        }
+      }
+    },
+    "handmade.running" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die mit den Befehlen von nxnative erstellten Builds werden schon kopiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The builds made with nxnative's commands are being copied already."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las compilaciones hechas con los comandos de nxnative ya se están copiando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les constructions faites avec les commandes de nxnative sont déjà en cours de copie."
+          }
+        }
+      }
+    },
+    "handmade.taken" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: im Spieleordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: in the games folder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: en la carpeta de juegos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} : dans le dossier des jeux."
+          }
+        }
+      }
+    },
+    "handmade.taking_app" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: Seine Mac-App, mit den Befehlen von nxnative erstellt, wird in den Spieleordner kopiert …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: its Mac app, built with nxnative's commands, is copied to the games folder…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: su app de Mac, compilada con los comandos de nxnative, se copia a la carpeta de juegos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} : son app Mac, construite avec les commandes de nxnative, est copiée dans le dossier des jeux…"
+          }
+        }
+      }
+    },
+    "handmade.taking_ipa" : {
+      "comment" : "The builds nxnative's own commands made beside the games' files (handmade.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: Seine IPA, mit den Befehlen von nxnative erstellt, wird in den Spieleordner kopiert …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: its IPA, built with nxnative's commands, is copied to the games folder…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name}: su IPA, compilada con los comandos de nxnative, se copia a la carpeta de juegos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} : son IPA, construite avec les commandes de nxnative, est copiée dans le dossier des jeux…"
           }
         }
       }
@@ -6601,6 +6901,36 @@
         }
       }
     },
+    "plan.mac_handmade" : {
+      "comment" : "The plan (planner.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Mac-App, mit den Befehlen von nxnative erstellt, kommt in den Spieleordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its Mac app, built with nxnative's commands, goes to the games folder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su app de Mac, compilada con los comandos de nxnative, va a la carpeta de juegos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son app Mac, construite avec les commandes de nxnative, va dans le dossier des jeux"
+          }
+        }
+      }
+    },
     "plan.mac_missing" : {
       "comment" : "The plan (planner.py)",
       "extractionState" : "manual",
@@ -6927,6 +7257,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nxnative n'a pas encore de profil pour lui : construit dès qu'il en aura un (ou coche le réglage des jeux sans profil)."
+          }
+        }
+      }
+    },
+    "plan.no_profile_handmade" : {
+      "comment" : "The plan (planner.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit den Befehlen von nxnative erstellt, nach einem eigenen Profil: nxnative hat keines dafür, also lässt der Builder es, wie es ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built with nxnative's commands, from a profile of its own: nxnative has none for it, so the builder leaves it as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilado con los comandos de nxnative, con un perfil propio: nxnative no tiene ninguno para él, así que el Builder lo deja como está."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Construit avec les commandes de nxnative, d'après un profil à lui : nxnative n'en a pas pour lui, donc le Builder le laisse tel quel."
           }
         }
       }

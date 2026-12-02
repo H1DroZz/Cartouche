@@ -137,4 +137,7 @@ The decisions that are files of this folder, by number, as [`index.py`](index.py
 | [206](206.md) | 2026-12-01 | One Cloudflare token for each use, and none of the owner's own account |
 | [207](207.md) | 2026-12-01 | A game started in Cartouche's place pauses too as it loses its last controller, under a screen of Cartouche's own |
 | [208](208.md) | 2026-12-01 | A game starts when the controller connects, by an automation of Shortcuts that its Siri and Home Screen page guides |
+| [209](209.md) | 2026-12-01 | A build made with nxnative's own commands is the game's build, copied as it is into the games folder |
+| [210](210.md) | 2026-12-01 | A game's mods and cheats follow the player to their other devices through their saves folder, in their order and ticked as they were |
+| [211](211.md) | 2026-12-01 | The UI tests' watch names the main thread's wait for Metal to build iOS's own pipelines, and does not count it |
 <!-- end of the list -->

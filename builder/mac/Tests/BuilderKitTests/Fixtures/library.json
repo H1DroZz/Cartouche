@@ -5,11 +5,11 @@
     "branch": "main",
     "commit_url": "",
     "head": "04354859e9553bdef84af008d1b37871eeef82bf",
+    "kind": "custom",
     "short": "04354859e955",
     "subject": "Super Mario Odyssey: the cap (PR #4)",
     "time": 1794606545,
-    "url": "/Users/player/Builder/remote",
-    "kind": "custom"
+    "url": "/Users/player/Builder/remote"
   },
   "folders": {
     "games": {
@@ -50,6 +50,7 @@
         "duration": 0,
         "origin": "ipa",
         "size": 698,
+        "source": "",
         "toolchain": "",
         "version": "1.5"
       },
@@ -63,6 +64,7 @@
       "detail": "Its sources are not in the sources folder: its IPA is shown, and built again once they are back.",
       "due": false,
       "followed": true,
+      "handmade": null,
       "icon": "",
       "ipa": {
         "name": "Hollow Knight [0100A0000E2F0000].ipa",
@@ -111,6 +113,7 @@
         "duration": 0.038002123000296706,
         "origin": "builder",
         "size": 846,
+        "source": "",
         "toolchain": "",
         "version": "1.0.0"
       },
@@ -139,6 +142,7 @@
       "detail": "An nxnative commit names it: Mario Kart World: the menus (PR #3)",
       "due": true,
       "followed": true,
+      "handmade": null,
       "icon": "/Users/player/Builder/home/icons/0400C3F00006E000.jpg",
       "ipa": {
         "name": "Mario Kart World [0400C3F00006E000].ipa",
@@ -203,6 +207,7 @@
         "duration": 0.03770910699995511,
         "origin": "builder",
         "size": 849,
+        "source": "",
         "toolchain": "",
         "version": "1.0.0"
       },
@@ -231,6 +236,7 @@
       "detail": "Failed at this nxnative commit (the fake build failed on purpose); tried again when nxnative or its files change",
       "due": false,
       "followed": true,
+      "handmade": null,
       "icon": "/Users/player/Builder/home/icons/0100000000010000.jpg",
       "ipa": {
         "name": "Super Mario Odyssey [0100000000010000].ipa",
@@ -255,7 +261,9 @@
           "commit": "387149ac481b",
           "dirty": false,
           "duration": 0.0394491309998557,
+          "origin": "builder",
           "size": 1604,
+          "source": "",
           "version": "1.0.0"
         },
         "detail": "Its Mac app is built once its IPA builds",
@@ -289,8 +297,8 @@
   ],
   "issues": [],
   "language": "en",
-  "nup_checks": 0,
   "notes": [],
+  "nup_checks": 0,
   "problems": [],
   "room": {
     "folders": 2,
@@ -299,5 +307,6 @@
     "text": "Cartouche starts a build only with 20 GB free on your Mac's disk, and only 13 GB are free there. It first removes the build folders of the games built longest ago (2), which may be enough. Free some room there (Storage shows what the build folders take), choose build folders on another disk, or lower “Keep at least 20 GB free”.",
     "title": "7 GB missing to build"
   },
+  "taking_in": 0,
   "updated": false
 }

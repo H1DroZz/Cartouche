@@ -6642,6 +6642,35 @@
         }
       }
     },
+    "gallery.builtWithNxnativesCommandsFrom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit den Befehlen von nxnative erstellt, nach einem eigenen Profil: nxnative hat keines dafür, also lässt der Builder es, wie es ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built with nxnative's commands, from a profile of its own: nxnative has none for it, so the builder leaves it as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilado con los comandos de nxnative, con un perfil propio: nxnative no tiene ninguno para él, así que el Builder lo deja como está."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Construit avec les commandes de nxnative, d'après un profil à lui : nxnative n'en a pas pour lui, donc le Builder le laisse tel quel."
+          }
+        }
+      }
+    },
     "gallery.cartoucheStartsABuildOnly" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9190,6 +9219,238 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec"
+          }
+        }
+      }
+    },
+    "handmade.goesToTheGamesFolderInAMoment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommt gleich in den Spieleordner, für deine iPhones und diesen Mac."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes to the games folder in a moment, for your iPhones and this Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va en un momento a la carpeta de juegos, para tus iPhone y este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part dans un instant dans le dossier des jeux, pour vos iPhone et ce Mac."
+          }
+        }
+      }
+    },
+    "handmade.itsAppGoesToTheGamesFolder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine App kommt jetzt in den Spieleordner …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its app goes to the games folder now…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su app va ahora a la carpeta de juegos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son app part dans le dossier des jeux…"
+          }
+        }
+      }
+    },
+    "handmade.itsIpaGoesToTheGamesFolder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine IPA kommt jetzt in den Spieleordner …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its IPA goes to the games folder now…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su IPA va ahora a la carpeta de juegos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son IPA part dans le dossier des jeux…"
+          }
+        }
+      }
+    },
+    "handmade.madeWithNxnativesCommands" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit den Befehlen von nxnative erstellt, im Terminal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made with nxnative’s commands, in Terminal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecha con los comandos de nxnative, en Terminal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faite avec les commandes de nxnative, dans le Terminal"
+          }
+        }
+      }
+    },
+    "handmade.notEnoughRoomInTheGamesFolder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht genug Platz im Spieleordner: %@ GB nötig, %@ GB frei. Wird kopiert, sobald genug da ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough room in the games folder: %@ GB needed, %@ GB free. Copied once there is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay espacio suficiente en la carpeta de juegos: se necesitan %@ GB, hay %@ GB libres. Se copia en cuanto lo haya."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas assez de place dans le dossier des jeux : %@ Go nécessaires, %@ Go libres. Copiée dès qu’il y en aura."
+          }
+        }
+      }
+    },
+    "handmade.showTheOriginal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the original"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher l’original"
+          }
+        }
+      }
+    },
+    "handmade.theCopyToTheGamesFolderFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kopieren in den Spieleordner ist fehlgeschlagen (%@): Neuer Versuch beim nächsten Blick."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy to the games folder failed (%@): tried again at the next look."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia a la carpeta de juegos falló (%@): se vuelve a intentar en la próxima revisión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copie dans le dossier des jeux a échoué (%@) : nouvel essai au prochain coup d’œil."
+          }
+        }
+      }
+    },
+    "handmade.theGameIsOpenFromItsApp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Spiel ist aus seiner App im Spieleordner geöffnet: Wird kopiert, sobald du es beendest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game is open from its app in the games folder: copied once you quit it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El juego está abierto desde su app de la carpeta de juegos: se copia cuando lo cierres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le jeu est ouvert depuis son app du dossier des jeux : copiée une fois le jeu quitté."
           }
         }
       }
