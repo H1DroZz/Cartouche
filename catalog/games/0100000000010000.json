@@ -10,6 +10,30 @@
   },
   "results": [
     {
+      "device": "iPad15,7",
+      "iOS": "27.2.1",
+      "date": "2026-12-03",
+      "engine": "nxnative, its build not reported",
+      "status": "playable-with-issues",
+      "peakMemoryMiB": 3931,
+      "notes": [
+        "Measured by Cartouche on 3 iPads, 8 sessions from 2026-11-13 to 2026-12-03: 59.5 fps for 60 (median), 57 fps in the slowest 5% of the time. 1 session ended badly: 1 out of memory."
+      ],
+      "measured": {
+        "iPhones": 3,
+        "sessions": 8,
+        "from": "2026-11-13",
+        "to": "2026-12-03",
+        "fps": 59.5,
+        "slowestFps": 57,
+        "targetFps": 60,
+        "endedBadlyPercent": 12.5,
+        "endedBadly": {
+          "outOfMemory": 1
+        }
+      }
+    },
+    {
       "device": "iPhone18,3",
       "iOS": "27.2.1",
       "date": "2026-12-01",
