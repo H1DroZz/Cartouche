@@ -1,11 +1,11 @@
 # nxnative-nobc's games on players' iPhones and Macs
 
-What the players of [Cartouche](https://github.com/cartouche-app/Cartouche) measured of the games built from [nxnative-nobc](https://github.com/mianmuhammadse/nxnative-nobc), a separate fork of nxnative by mianmuhammadse, from 2026-11-19 to 2026-12-02: on their iPhones and iPads whose GPU reads no BC texture, the sessions of the builds that convert those textures for it, and on the Macs that build from nxnative-nobc, summed up for its developers each Thursday. How, and what is left out: [telemetry/README.md](https://github.com/cartouche-app/Cartouche/blob/main/telemetry/README.md#nxnative-nobcs-page).
+What the players of [Cartouche](https://github.com/cartouche-app/Cartouche) measured of the games built from [nxnative-nobc](https://github.com/mianmuhammadse/nxnative-nobc), a separate fork of nxnative by mianmuhammadse, from 2026-11-19 to 2026-12-03: on their iPhones and iPads whose GPU reads no BC texture, the sessions of the builds that convert those textures for it, and on the Macs that build from nxnative-nobc, summed up for its developers each Thursday. How, and what is left out: [telemetry/README.md](https://github.com/cartouche-app/Cartouche/blob/main/telemetry/README.md#nxnative-nobcs-page).
 
-159 game sessions of such builds from 7 installs, 27.3 hours of play. 76 of the 76 sessions that count name their commit.
+176 game sessions of such builds from 9 installs, 28.2 hours of play. 87 of the 90 sessions that count name their commit.
 Every line, and every figure, sums up at least 3 installs, or 3 Macs: a smaller group is left out, and a figure fewer of them gave shows –. Each column means what it means on [nxnative's page](https://github.com/cartouche-app/Cartouche/blob/nxnative-measurements/README.md#how-it-is-summed-up), and is summed up the same way.
 
-Set apart: sessions whose game process ran without Increased Memory Limit, which is Cartouche's doing, from fewer than 3 installs; 81 sessions of builds with changes of their own, from 3 installs.
+Set apart: sessions whose game process ran without Increased Memory Limit, which is Cartouche's doing, from fewer than 3 installs; 84 sessions of builds with changes of their own, from 4 installs.
 
 ## By game
 
@@ -25,10 +25,10 @@ No game crashed with one signal or exit code and cause on 3 installs or more.
 
 ## Devices
 
-The installs on iPhones whose GPU reads no BC texture (A16 and older) that started Cartouche, as each last did: 52 installs.
+The installs on iPhones whose GPU reads no BC texture (A16 and older) that started Cartouche, as each last did: 65 installs.
 
-- Models: `iPhone15,4` 13, `iPhone15,2` 6, `iPhone14,5` 5, `iPhone14,7` 5, `iPhone12,1` 4, `iPhone13,2` 3, `iPhone14,3` 3, `iPhone15,3` 3.
-- iOS: 26.7 4, 27.0 21, 27.2 20, 27.3 4.
+- Models: `iPhone15,4` 13, `iPhone12,1` 8, `iPhone15,3` 8, `iPhone15,2` 7, `iPhone14,5` 6, `iPhone14,3` 5, `iPhone14,7` 5, `iPhone13,2` 3.
+- iOS: 26.7 5, 27.0 27, 27.2 23, 27.3 4.
 - The models that played a build that converts: `iPhone14,5` 3.
 
 ## Macs that build from nxnative-nobc
