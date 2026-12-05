@@ -140,6 +140,12 @@
 //                                        days, two in the same second,
 //                                        landscapes drawn by the gallery
 //                                        (GalleryAlbum.swift)
+//        altstore                        with -GallerySigning sidestore,
+//                                        the IPA for the player's own
+//                                        SideStore installed by AltStore,
+//                                        which gives Cartouche neither the
+//                                        pairing file nor the certificate,
+//                                        LocalDevVPN connected
 //        amiibo                          the saves of the sheet's game, as
 //                                        for saves, and the player's amiibo:
 //                                        three, the game starting with the
@@ -411,6 +417,10 @@
 //                                        has expired, before any code,
 //                                        LocalDevVPN connected
 //                                        (GalleryAppleAnswer)
+//        setup-no-liveprocess            the setup, LiveProcess missing
+//                                        from the app; with -GallerySigning
+//                                        sidestore, the player's SideStore
+//                                        installs Cartouche again with it
 //        sidestore-quit                  a sign-in whose built-in SideStore
 //                                        quit as it launched, LocalDevVPN
 //                                        connected
