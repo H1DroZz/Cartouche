@@ -3,29 +3,29 @@
   "storage": {
     "disks": {
       "games": {
-        "free": 15574024192,
+        "free": 15495561216,
         "path": "/Users/player/Builder/games",
         "present": true,
-        "total": 16696934400
+        "total": 16696930304
       },
       "mac_apps": {
-        "free": 15574024192,
+        "free": 15495561216,
         "path": "/Users/player/Builder/games",
         "present": true,
-        "total": 16696934400
+        "total": 16696930304
       },
       "shelf": null,
       "sources": {
-        "free": 15574024192,
+        "free": 15495561216,
         "path": "/Users/player/Builder/sources",
         "present": true,
-        "total": 16696934400
+        "total": 16696930304
       },
       "workspace": {
-        "free": 15574024192,
+        "free": 15495561216,
         "path": "/Users/player/Builder/home/workspace",
         "present": true,
-        "total": 16696934400
+        "total": 16696930304
       }
     },
     "folders": [
@@ -44,7 +44,7 @@
         "shelf": false,
         "size": 855,
         "title_id": "0100000000010000",
-        "used": 1796570944.737563,
+        "used": 1796588782.6438801,
         "workspace": "/Users/player/Builder/home/workspace"
       },
       {
@@ -62,7 +62,7 @@
         "shelf": false,
         "size": 844,
         "title_id": "0400C3F00006E000",
-        "used": 1796570943.8273115,
+        "used": 1796588781.734876,
         "workspace": "/Users/player/Builder/home/workspace"
       }
     ],
@@ -73,7 +73,7 @@
         "same_disk": true,
         "size": 849,
         "title_id": "0100000000010000",
-        "used": 1796570944.2646027,
+        "used": 1796588782.1704485,
         "workspace": "/Users/player/Builder/home/workspace"
       },
       {
@@ -82,13 +82,13 @@
         "same_disk": true,
         "size": 846,
         "title_id": "0400C3F00006E000",
-        "used": 1796570943.964942,
+        "used": 1796588781.869718,
         "workspace": "/Users/player/Builder/home/workspace"
       }
     ],
     "mac_apps": [
       {
-        "built_at": "2026-12-06T15:29:04+00:00",
+        "built_at": "2026-12-06T20:26:22+00:00",
         "name": "Super Mario Odyssey",
         "on": true,
         "packed": false,
@@ -111,7 +111,7 @@
       "icons": 16,
       "ipa_copies": 1695,
       "ipa_copies_freeable": 0,
-      "logs": 7201,
+      "logs": 7202,
       "mac_apps": 1604,
       "other": 1099,
       "packages": 0,

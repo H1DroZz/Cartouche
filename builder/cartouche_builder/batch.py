@@ -43,6 +43,7 @@ from . import config as configs
 from . import ipa as ipas
 from . import causes, checks, disks, engines, failure, fallback, library, macapps, notify, pipelines, report, schedule, shares, build_for, toolchain
 from . import force
+from . import host as hosts
 from . import profiles as profile_catalog
 from . import shelf as shelves
 from . import storage
@@ -175,6 +176,15 @@ class Context:
         folder chosen for them is on a NAS (shelf.py): never built in."""
         return shelves.of(self.config, self.paths)
 
+    @cached_property
+    def host(self) -> hosts.BuildHost:
+        """Where builds run (host.py): CARTOUCHE_BUILD_HOST or the build_host
+        setting, else this machine's own host."""
+        try:
+            return hosts.select(self.paths, self.config)
+        except ValueError as error:
+            raise Blocked(str(error)) from error
+
     @property
     def workspace(self) -> Workspace:
         """Where the games are built: on this Mac when the build folders'
@@ -241,7 +251,8 @@ def survey(ctx: Context, update: bool = True, force: set[str] | None = None, log
         raise Blocked(t("batch.no_engine"))
     profiles = ctx.engine.profiles()
     found = library.discover(ctx.config.path("sources"), {tid: p.name for tid, p in profiles.items()}, keys=ctx.config.path("keys"), cache=ctx.paths.identified)
-    identity = toolchain.identity(toolchain.environment(ctx.paths)) if sys.platform == "darwin" else ""
+    host = ctx.host
+    identity = toolchain.identity(toolchain.environment(ctx.paths, host), host) if host.records_identity() else ""
     games = [g for g in found.games if g.title_id in only] if only else found.games
     result = plan(games, ctx.engine, head, profiles, ctx.store, ctx.config, ctx.config.path("games"), identity, force, mac=macapps.place(ctx.config),
                   held=fallback.splits(ctx.paths), source=ctx.source_key, damaged=checks.damaged(ctx.paths, games),
@@ -390,13 +401,22 @@ class Runner:
         if self._ready:
             return
         ctx = self.ctx
-        if self.check_tools and sys.platform == "darwin":
-            missing = toolchain.blocking(toolchain.doctor(ctx.paths, ctx.engine.root))
+        host = ctx.host
+        try:
+            host.require()  # an explicitly chosen host that is not there says so, loudly
+        except hosts.HostNotAvailable as error:
+            raise Blocked(str(error)) from error
+        if self.check_tools and host.available():
+            missing = toolchain.blocking(toolchain.doctor(ctx.paths, ctx.engine.root, host, log=self.log))
             # An Xcode older than nxnative's is there, but not the one it
             # builds with: its own words say so.
             outdated = [c for c in missing if c.key == "xcode" and c.found]
             if outdated:
                 raise Blocked(outdated[0].fix)
+            if host.kind == hosts.DARLING and any(c.key == "metal" for c in missing):
+                # No IPA under Darling without the prefix's Metal compiler
+                # (the locked one, Xcode 27.2 — strict): no shader, no build.
+                raise Blocked(t(hosts.KEY_DARLING_METAL, wanted=toolchain.wanted_xcode(ctx.engine.root), docs=hosts.DARLING_DOCS))
             if missing:
                 raise Blocked(t("batch.tools_missing", tools=", ".join(t(f"check.{c.key}") for c in missing)))
         if self.python is None:
@@ -535,7 +555,8 @@ class Runner:
         workspace = ctx.workspace
         workspace.root.mkdir(parents=True, exist_ok=True)
         log_path = ctx.paths.logs / title_id / time.strftime("%Y-%m-%d_%H-%M-%S.log")
-        identity = toolchain.identity(toolchain.environment(ctx.paths)) if sys.platform == "darwin" else ""
+        host = ctx.host
+        identity = toolchain.identity(toolchain.environment(ctx.paths, host), host) if host.records_identity() else ""
         print_ = fingerprint(game)
         began = time.monotonic()
         self.on_event("start", title_id, entry)
@@ -575,7 +596,7 @@ class Runner:
         if allow_damaged:
             self.log(force.flag_line(game.display_name), title_id)
         profile_id = entry.build_profile
-        env = profile_catalog.build_env(profile_id, toolchain.environment(ctx.paths))
+        env = profile_catalog.build_env(profile_id, toolchain.environment(ctx.paths, ctx.host))
         writing = workspace.root  # where it writes now, for a full disk's words
         try:
             unpacked = game.size / 2**30 if game.kind == "zip" else 0
@@ -661,6 +682,7 @@ class Runner:
                         on_message=heard,
                         stop=stop,
                         on_game=lambda event: keep_icon(ctx.paths, title_id, event.get("icon")),
+                        host=ctx.host,
                     )
 
                 result = nxnative()
@@ -925,12 +947,13 @@ class Runner:
                 return builds.run(
                     args,
                     root,
-                    env if env is not None else toolchain.environment(ctx.paths),
+                    env if env is not None else toolchain.environment(ctx.paths, ctx.host),
                     log_path,
                     on_progress=lambda progress: self.on_event("progress", title_id, progress),
                     on_message=lambda message: self.on_event("message", title_id, message),
                     stop=stop,
                     on_game=lambda event: keep_icon(ctx.paths, title_id, event.get("icon")),
+                    host=ctx.host,
                 )
 
             result = nxnative()
@@ -1165,7 +1188,7 @@ class Runner:
         iPhone adds one, or would, never by the iPhone's name."""
         default = pipelines.profile_default(ctx.engine.root, title_id)
         if default and ctx.engine.supports("--gpu"):
-            sdk = toolchain.ios_sdk(toolchain.environment(ctx.paths))
+            sdk = toolchain.ios_sdk(toolchain.environment(ctx.paths, ctx.host), ctx.host)
             choice = pipelines.choose(default, build_for.paired(ctx.paths), sdk, pipelines.refused(ctx.paths, identity))
         else:
             choice = pipelines.Choice(gpus=default)

@@ -175,6 +175,25 @@ class Settings(Home):
         with self.assertRaises(ValueError):
             configs.save(paths, configs.Config(engine="gone"))
 
+    def test_the_build_host_setting(self):
+        # "" by default (the machine's own host), and on a settings file of an
+        # older builder (VERSION 3 -> 4).
+        paths = Paths.default()
+        paths.root.mkdir(parents=True)
+        self.assertEqual(configs.load(paths).build_host, "")  # no file at all
+        paths.config.write_text(json.dumps({"sources": "/s", "games": "/g", "version": 3}))
+        older = configs.load(paths)
+        self.assertEqual((older.build_host, older.version), ("", configs.VERSION))
+        self.assertEqual(json.loads(paths.config.read_text())["version"], configs.VERSION)
+        # A chosen host stays once saved, case is normalised, and one that is
+        # no host is refused at once, listing the valid ones.
+        configs.save(paths, configs.Config(sources="/s", games="/g", build_host="DARLING"))
+        self.assertEqual(configs.load(paths).build_host, "darling")
+        with self.assertRaises(ValueError) as caught:
+            configs.save(paths, configs.Config(build_host="amiga"))
+        self.assertIn("amiga", str(caught.exception))
+        for kind in ("macos", "native", "darling"):
+            self.assertIn(kind, str(caught.exception))
 
 class NothingOfAnotherTool(Home):
     """NxNative Batch Builder's files, where it left them in the player's

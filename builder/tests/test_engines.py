@@ -186,38 +186,38 @@ class Setting(Home):
         config.validate()
         self.assertEqual(config.engine, "auto")
 
-    def test_a_version_2_file_gets_auto_and_version_3(self):
+    def test_a_version_2_file_gets_auto_and_the_current_version(self):
         paths = Paths.default()
         paths.config.parent.mkdir(parents=True, exist_ok=True)
         paths.config.write_text(json.dumps({"sources": "/s", "games": "/g", "jobs": 2, "version": 2}), encoding="utf-8")
         config = configs.load(paths)
-        self.assertEqual((config.version, config.engine, config.jobs), (3, "auto", 2))
+        self.assertEqual((config.version, config.engine, config.jobs), (configs.VERSION, "auto", 2))
         saved = json.loads(paths.config.read_text(encoding="utf-8"))
-        self.assertEqual((saved["version"], saved["engine"]), (3, "auto"))
+        self.assertEqual((saved["version"], saved["engine"]), (configs.VERSION, "auto"))
 
-    def test_a_version_3_file_keeps_its_engine(self):
+    def test_a_file_of_the_version_that_added_the_engine_keeps_it(self):
         paths = Paths.default()
         paths.config.parent.mkdir(parents=True, exist_ok=True)
-        paths.config.write_text(json.dumps({"sources": "/s", "games": "/g", "engine": "nxnative", "version": 3}), encoding="utf-8")
+        paths.config.write_text(json.dumps({"sources": "/s", "games": "/g", "engine": "nxnative", "version": configs.VERSION - 1}), encoding="utf-8")
         config = configs.load(paths)
-        self.assertEqual((config.version, config.engine), (3, "nxnative"))
+        self.assertEqual((config.version, config.engine), (configs.VERSION, "nxnative"))
         self.assertFalse(configs.migrate(config))
 
     def test_a_hand_edited_unknown_engine_keeps_the_folders_and_gets_auto(self):
         paths = Paths.default()
         paths.config.parent.mkdir(parents=True, exist_ok=True)
-        paths.config.write_text(json.dumps({"sources": "/s", "games": "/g", "engine": "nope", "version": 3}), encoding="utf-8")
+        paths.config.write_text(json.dumps({"sources": "/s", "games": "/g", "engine": "nope", "version": configs.VERSION - 1}), encoding="utf-8")
         config = configs.load(paths)
-        self.assertEqual((config.sources, config.games, config.engine, config.version), ("/s", "/g", "auto", 3))
+        self.assertEqual((config.sources, config.games, config.engine, config.version), ("/s", "/g", "auto", configs.VERSION))
 
     def test_migrate_brings_an_older_config_up(self):
         config = configs.Config(version=2, engine="")
         self.assertTrue(configs.migrate(config))
-        self.assertEqual((config.version, config.engine), (3, "auto"))
+        self.assertEqual((config.version, config.engine), (configs.VERSION, "auto"))
         self.assertFalse(configs.migrate(config))
         taken_over = configs.Config(version=1, sources="/s", games="/g", engine="nxnative")
         self.assertTrue(configs.migrate(taken_over, taken_over=True))
-        self.assertEqual((taken_over.version, taken_over.engine, taken_over.sources), (3, "auto", ""))
+        self.assertEqual((taken_over.version, taken_over.engine, taken_over.sources), (configs.VERSION, "auto", ""))
 
 
 class BuildEngine(Home):

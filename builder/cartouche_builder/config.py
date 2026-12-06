@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from . import titles
+from .host import KINDS as HOST_KINDS
 from .i18n import LANGUAGES, t
 from .paths import Paths
 
@@ -27,7 +28,7 @@ POLICIES = ("weekly", "always", "never")
 # A device's model identifier, as config.build_for names one (build_for.py).
 MODEL = re.compile(r"^(iPhone|iPad)[0-9]+,[0-9]+$")
 # The settings' version: migrate() brings an older file up to it.
-VERSION = 3
+VERSION = 4
 
 
 @dataclass
@@ -42,6 +43,7 @@ class Config:
     engine_branch: str = ENGINE_BRANCH
     engine: str = "auto"  # the build engine: "auto" (the catalog's table per game, else the default engine), or an engine's id (engines.py)
     engine_policy: str = "weekly"
+    build_host: str = ""  # where builds run: "" the machine's own ("macos" on a Mac, "native" elsewhere), or a host kind ("darling"); CARTOUCHE_BUILD_HOST wins (host.py)
     build_for: str = ""  # whom the games are for: "" the paired iPhones, else a model ("iPhone15,4"); one without BC takes the no-bc fork (build_for.py)
     refresh_days: int = 7  # "weekly": a game is built again at most this often for shared changes
     only: list[str] = field(default_factory=list)  # the games to build (title IDs); empty = all
@@ -147,6 +149,9 @@ class Config:
         self.aliases = clean
         if not isinstance(self.shares, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in self.shares.items()):
             self.shares = {}
+        if not isinstance(self.build_host, str) or self.build_host.strip().lower() not in ("", "auto", *HOST_KINDS):
+            raise ValueError(f'build_host: unknown build host "{self.build_host}" ("", "auto", or one of: {", ".join(HOST_KINDS)})')
+        self.build_host = self.build_host.strip().lower()
         if not isinstance(self.build_for, str) or (self.build_for and not MODEL.match(self.build_for)):
             raise ValueError(t("config.bad_model", value=self.build_for))
         if self.language not in ("", *LANGUAGES):
@@ -232,6 +237,8 @@ def load(paths: Paths) -> Config:
 def migrate(config: Config, taken_over: bool = False) -> bool:
     """Brings settings of an older builder up to VERSION; whether it changed them.
 
+    4: the build host setting (build_host, host.py) was added: an older file
+    gets "", the machine's own host, as before.
     3: the build engine setting (engine, engines.py) was added: an older
     file gets "auto", which builds every game with the default engine, as
     before.
@@ -254,6 +261,8 @@ def migrate(config: Config, taken_over: bool = False) -> bool:
         config.setup_done = config.setup_done or bool(config.sources and config.games)
     if not config.engine:
         config.engine = "auto"
+    if not config.build_host:
+        config.build_host = ""
     config.version = VERSION
     return True
 

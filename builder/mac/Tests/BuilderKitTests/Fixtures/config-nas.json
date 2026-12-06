@@ -15,6 +15,7 @@
   "config": {
     "aliases": {},
     "build_for": "",
+    "build_host": "",
     "engine": "auto",
     "engine_branch": "main",
     "engine_policy": "weekly",
@@ -45,7 +46,7 @@
     ],
     "sources": "/Users/player/Builder/sources",
     "unprofiled": false,
-    "version": 3,
+    "version": 4,
     "workspace": "",
     "workspace_limit_gb": 0
   }

@@ -25,6 +25,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import causes
+from . import config as configs
+from . import host as hosts
 from .i18n import t
 from .paths import Paths
 
@@ -84,9 +86,17 @@ def search_path(paths: Paths, extra: tuple[str, ...] = ()) -> str:
     return os.pathsep.join(seen)
 
 
-def environment(paths: Paths) -> dict[str, str]:
+def environment(paths: Paths, host=None) -> dict[str, str]:
+    """The environment builds run in: the PATH of search_path, with the
+    host's own folder first when it has one (the darling shims). Without a
+    host it is exactly as it was."""
     env = dict(os.environ)
-    env["PATH"] = search_path(paths)
+    path = search_path(paths)
+    if host is not None:
+        extra = host.path_extra(paths)
+        if extra:
+            path = os.pathsep.join([extra, path])
+    env["PATH"] = path
     env["PYTHONUNBUFFERED"] = "1"
     env.pop("PYTHONHOME", None)
     env.pop("PYTHONPATH", None)
@@ -94,12 +104,37 @@ def environment(paths: Paths) -> dict[str, str]:
     return env
 
 
-def run(command: list[str], env: dict[str, str] | None = None, timeout: float = 60) -> tuple[int, str]:
+def _spawn(command: list[str], env: dict[str, str] | None, timeout: float) -> tuple[int, str, str]:
+    """Runs COMMAND; ("exit", stdout, stderr), or (127, "", the error) when it
+    could not start or timed out."""
     try:
         done = subprocess.run(command, capture_output=True, text=True, errors="replace", env=env, timeout=timeout)
     except (OSError, subprocess.SubprocessError) as error:
-        return 127, str(error)
-    return done.returncode, (done.stdout + done.stderr).strip()
+        return 127, "", str(error)
+    return done.returncode, done.stdout, done.stderr
+
+
+def _log_probe(log, command: list[str], stdout: str, stderr: str) -> None:
+    """One probe in the batch's log: the command as the host runs it, then
+    everything it wrote (a failed start or a timeout says so in stderr)."""
+    if log is None:
+        return
+    log("$ " + subprocess.list2cmdline(command))
+    for line in (stdout + stderr).splitlines():
+        if line.strip():
+            log(line)
+
+
+def run(command: list[str], env: dict[str, str] | None = None, timeout: float = 60, host=None, log=None) -> tuple[int, str]:
+    """Runs COMMAND as the host runs it (host.wrap: `darling shell …` for the
+    macOS tools of a darling host; the whitelisted native tools stay as
+    they are). Without a host, exactly as before. LOG, when given, gets the
+    command and its stdout/stderr (the batch's log, doctor's probes)."""
+    if host is not None:
+        command = host.wrap(command)
+    code, stdout, stderr = _spawn(command, env, timeout)
+    _log_probe(log, command, stdout, stderr)
+    return code, (stdout + stderr).strip()
 
 
 def which(name: str, env: dict[str, str]) -> str | None:
@@ -109,9 +144,9 @@ def which(name: str, env: dict[str, str]) -> str | None:
 # ---- Apple tools ---------------------------------------------------------------
 
 
-def xcode_version(env: dict[str, str]) -> str | None:
-    """"27.2 (27C55)" from xcodebuild -version."""
-    code, out = run(["xcodebuild", "-version"], env)
+def xcode_version(env: dict[str, str], host=None) -> str | None:
+    """"27.2 (27C55)" from xcodebuild -version, as the host runs it."""
+    code, out = run(["xcodebuild", "-version"], env, host=host)
     if code:
         return None
     version = re.search(r"Xcode\s+(\S+)", out)
@@ -134,19 +169,22 @@ def wanted_xcode(engine_root: Path | None) -> str:
     return XCODE
 
 
-def ios_sdk(env: dict[str, str]) -> str | None:
-    code, out = run(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], env)
+def ios_sdk(env: dict[str, str], host=None, log=None) -> str | None:
+    code, out = run(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], env, host=host, log=log)
     return out.splitlines()[-1].strip() if code == 0 and out else None
 
 
-def metal_version(env: dict[str, str]) -> str | None:
-    """The first line metal --version writes, as nxnative's tool_lock.py reads it."""
-    try:
-        done = subprocess.run(["xcrun", "-sdk", "iphoneos", "metal", "--version"], capture_output=True, text=True, errors="replace", env=env, timeout=60)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    lines = done.stdout.splitlines()
-    return lines[0] if done.returncode == 0 and lines else None
+def metal_version(env: dict[str, str], host=None, log=None, timeout: float = 60) -> str | None:
+    """The first line metal --version writes, as nxnative's tool_lock.py
+    reads it; as the host runs the compiler. LOG gets the probe (command,
+    stdout/stderr), as run() does."""
+    command = ["xcrun", "-sdk", "iphoneos", "metal", "--version"]
+    if host is not None:
+        command = host.wrap(command)
+    code, stdout, stderr = _spawn(command, env, timeout)
+    _log_probe(log, command, stdout, stderr)
+    lines = stdout.splitlines()
+    return lines[0] if code == 0 and lines else None
 
 
 def locked_metal(engine_root: Path) -> str | None:
@@ -161,9 +199,10 @@ def locked_metal(engine_root: Path) -> str | None:
     return None
 
 
-def identity(env: dict[str, str]) -> str:
-    """The Apple tools a build is made with, as recorded with it."""
-    return f"Xcode {xcode_version(env) or '?'}, iOS SDK {ios_sdk(env) or '?'}"
+def identity(env: dict[str, str], host=None) -> str:
+    """The Apple tools a build is made with, as recorded with it; as the host
+    runs them (on darling, through the shell)."""
+    return f"Xcode {xcode_version(env, host) or '?'}, iOS SDK {ios_sdk(env, host) or '?'}"
 
 
 # ---- Python ----------------------------------------------------------------------
@@ -295,23 +334,15 @@ def write_dotnet_lock(paths: Paths) -> Path:
 # ---- The checks ------------------------------------------------------------------------
 
 
-def doctor(paths: Paths, engine_root: Path | None = None) -> list[Check]:
-    """Whether this Mac can build, tool by tool."""
-    env = environment(paths)
+def _git_check(env: dict[str, str]) -> Check:
+    return Check("git", bool(which("git", env)), which("git", env) or "", t("fix.git"), "xcode-select --install")
+
+
+def _apple_checks(env: dict[str, str], engine_root: Path | None, host=None) -> list[Check]:
+    """The Apple tools (Xcode, the iOS SDK, the Metal compiler), probed as
+    the host runs them (host.wrap)."""
     checks: list[Check] = []
-    on_mac = sys.platform == "darwin"
-    if on_mac:
-        release = platform.mac_ver()[0] or "?"
-        try:
-            parts = tuple(int(p) for p in release.split(".")[:2])
-        except ValueError:
-            parts = (0,)
-        checks.append(Check("macos", parts >= (26, 6), release, t("fix.macos")))
-        checks.append(Check("rosetta", not translated(), platform.machine(), t("fix.rosetta")))
-    else:
-        checks.append(Check("macos", False, platform.system(), t("fix.macos")))
-    checks.append(Check("git", bool(which("git", env)), which("git", env) or "", t("fix.git"), "xcode-select --install"))
-    xcode = xcode_version(env)
+    xcode = xcode_version(env, host)
     # An older Xcode than nxnative's has an older Metal compiler, which
     # nxnative refuses for every NVN game: Xcode is updated first, in the App
     # Store. Another compiler of a newer Xcode is checked against the lock
@@ -320,14 +351,21 @@ def doctor(paths: Paths, engine_root: Path | None = None) -> list[Check]:
     outdated = bool(xcode) and causes.older(xcode, wanted)
     fix = t("fix.xcode_update", found=(xcode or "").split(" ")[0], wanted=wanted) if outdated else t("fix.xcode", wanted=wanted)
     checks.append(Check("xcode", bool(xcode) and not outdated, xcode or "", fix, "" if outdated else f"sudo xcode-select -s /Applications/Xcode-{wanted}.app"))
-    sdk = ios_sdk(env)
+    sdk = ios_sdk(env, host)
     checks.append(Check("ios_sdk", bool(sdk), sdk or "", t("fix.ios_sdk"), "xcodebuild -downloadPlatform iOS"))
-    metal = metal_version(env)
+    metal = metal_version(env, host)
     locked = locked_metal(engine_root) if engine_root else None
     metal_ok = bool(metal) and (not locked or metal == locked)
     # Another compiler stops only an NVN game's build (nxnative checks it
     # itself); a missing one stops every build.
     checks.append(Check("metal", metal_ok, metal or "", t("fix.metal", locked=locked or f"Xcode {wanted}"), "xcodebuild -downloadComponent MetalToolchain", blocking=not metal))
+    return checks
+
+
+def _native_tools_checks(paths: Paths, engine_root: Path | None, env: dict[str, str]) -> list[Check]:
+    """The tools that are native wherever the builder runs: Homebrew's, .NET
+    when the checkout needs it, Python, the environment."""
+    checks: list[Check] = []
     tools = {name: which(command, env) for name, command in (("xcodegen", "xcodegen"), ("zstd", "zstd"), ("glslang", "glslangValidator"))}
     brew = [name for name, path in tools.items() if not path]
     # What is there: the folders the tools were found in ("/opt/homebrew/bin").
@@ -347,6 +385,37 @@ def doctor(paths: Paths, engine_root: Path | None = None) -> list[Check]:
         checks.append(Check("venv", ready, str(paths.python) if ready else "", t("fix.venv"), blocking=False))
     return checks
 
+
+def _doctor_native(paths: Paths, engine_root: Path | None = None) -> list[Check]:
+    """Whether this machine can build, tool by tool, as it is: the checks of
+    the macos and native hosts, exactly as they always were."""
+    env = environment(paths)
+    checks: list[Check] = []
+    on_mac = sys.platform == "darwin"
+    if on_mac:
+        release = platform.mac_ver()[0] or "?"
+        try:
+            parts = tuple(int(p) for p in release.split(".")[:2])
+        except ValueError:
+            parts = (0,)
+        checks.append(Check("macos", parts >= (26, 6), release, t("fix.macos")))
+        checks.append(Check("rosetta", not translated(), platform.machine(), t("fix.rosetta")))
+    else:
+        checks.append(Check("macos", False, platform.system(), t("fix.macos")))
+    checks.append(_git_check(env))
+    checks += _apple_checks(env, engine_root)
+    checks += _native_tools_checks(paths, engine_root, env)
+    return checks
+
+
+def doctor(paths: Paths, engine_root: Path | None = None, host=None, log=None) -> list[Check]:
+    """Whether the build host can build, tool by tool: the checks of the host
+    chosen by CARTOUCHE_BUILD_HOST or the build_host setting (else this
+    machine's own), unless HOST is given (host.py). LOG, when given, gets the
+    host's probes (their commands and stdout/stderr)."""
+    if host is None:
+        host = hosts.select(paths, configs.load(paths))
+    return host.doctor(paths, engine_root, log=log)
 
 def needs_dotnet(engine_root: Path | None) -> bool:
     """Whether this nxnative checkout builds with .NET. Since nxnative 641636e2

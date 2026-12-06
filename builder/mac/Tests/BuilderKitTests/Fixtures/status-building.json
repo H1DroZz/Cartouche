@@ -7,7 +7,7 @@
     "games": [
       {
         "cause": "",
-        "commit": "94884a761094",
+        "commit": "ecde612b2bae",
         "detail": "An nxnative commit names it: Mario Kart World: the menus (PR #3)",
         "duration": 0.0,
         "ended": "",
@@ -48,26 +48,26 @@
         "room": {},
         "split": false,
         "stage": "shaders",
-        "started": "2026-12-06T15:29:05+00:00",
+        "started": "2026-12-06T20:26:23+00:00",
         "state": "building",
         "step": "",
         "title_id": "0400C3F00006E000"
       }
     ],
-    "head": "94884a7610947d43b98a1b5a8d170bc013dfc98b",
-    "latest": "94884a7610947d43b98a1b5a8d170bc013dfc98b",
+    "head": "ecde612b2bae52b74330781f08084c2d51e0cb1b",
+    "latest": "ecde612b2bae52b74330781f08084c2d51e0cb1b",
     "lines": [
       "Looking at nxnative and the games…",
       "Bringing nxnative up to date…"
     ],
     "message": "Bringing nxnative up to date…",
-    "pid": 235604,
+    "pid": 59388,
     "report": "",
     "running": true,
     "scheduled": false,
-    "started": "2026-12-06T15:29:05+00:00",
+    "started": "2026-12-06T20:26:22+00:00",
     "state": "building",
-    "updated": "2026-12-06T15:29:05+00:00",
+    "updated": "2026-12-06T20:26:23+00:00",
     "version": 1
   }
 }

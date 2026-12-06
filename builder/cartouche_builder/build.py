@@ -114,10 +114,16 @@ def run(
     on_message=None,
     stop: threading.Event | None = None,
     on_game=None,
+    host=None,
 ) -> Result:
-    """Runs one build to its end. STOP asks nxnative to stop (as Ctrl-C does).
-    ON_GAME has the "game" event as it comes, while the files it names (the
-    game's icon) are still there."""
+    """Runs one build to its end, as the host runs its tools (HOST.wrap: on a
+    darling host the macOS tools go through `darling shell`; the build's own
+    Python, whitelisted, stays native — build.command() is unchanged).
+    STOP asks nxnative to stop (as Ctrl-C does). ON_GAME has the "game"
+    event as it comes, while the files it names (the game's icon) are still
+    there."""
+    if host is not None:
+        args = host.wrap(args)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     result = Result(code=-1, ok=False)

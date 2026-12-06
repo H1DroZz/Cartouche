@@ -80,7 +80,7 @@ public struct BuilderHome: Equatable, Sendable {
 public enum SettingsFile {
     /// The settings' version, as config.py's VERSION: a file the app starts
     /// is not one of an older builder's (test_app_contract.py checks it).
-    public static let version = 3
+    public static let version = 4
 
     public static func read(_ home: BuilderHome) -> BuilderConfig {
         guard let data = try? Data(contentsOf: home.config), let saved = object(data),
