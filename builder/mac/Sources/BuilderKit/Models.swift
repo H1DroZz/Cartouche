@@ -602,11 +602,17 @@ public struct Game: Codable, Equatable, Identifiable {
     public var check: NupCheck?
     /// What nxnative's commands built beside its files (Handmade.swift).
     public var handmade: GameHandmade?
+    /// The build engine that builds it (engines.py's resolve_for), its id:
+    /// nil from an engine older than the build engines.
+    public var engine: String?
+    /// The performance profile that builds it (profiles.py's resolve_for):
+    /// nil from an engine older than the profiles.
+    public var buildProfile: String?
 
     public var id: String { titleID }
 
     enum CodingKeys: String, CodingKey {
-        case name, kind, source, followed, profile, state, due, reasons, detail, ipa, build, attempt, changes, aliases, icon, progress, platforms, mac, check, handmade
+        case name, kind, source, followed, profile, state, due, reasons, detail, ipa, build, attempt, changes, aliases, icon, progress, platforms, mac, check, handmade, engine, buildProfile
         case titleID = "title_id"
         case sourceSize = "source_size"
         case changeCounts = "change_counts"
@@ -616,7 +622,7 @@ public struct Game: Codable, Equatable, Identifiable {
                 profile: Bool? = true, state: GameState, reasons: [String] = [], detail: String = "", ipa: GameIPA? = nil,
                 build: GameBuild? = nil, attempt: GameAttempt? = nil, changes: [Change] = [], changeCounts: ChangeCounts? = nil,
                 aliases: [String] = [], icon: String? = nil, progress: GameProgress? = nil, platforms: GamePlatforms? = nil, mac: GameMac? = nil,
-                check: NupCheck? = nil) {
+                check: NupCheck? = nil, engine: String? = nil) {
         self.titleID = titleID
         self.name = name
         self.kind = kind
@@ -639,6 +645,7 @@ public struct Game: Codable, Equatable, Identifiable {
         self.platforms = platforms
         self.mac = mac
         self.check = check
+        self.engine = engine
     }
 
     public init(from decoder: Decoder) throws {
@@ -666,6 +673,7 @@ public struct Game: Codable, Equatable, Identifiable {
         mac = try? c.decodeIfPresent(GameMac.self, forKey: .mac)
         check = try? c.decodeIfPresent(NupCheck.self, forKey: .check)
         handmade = try? c.decodeIfPresent(GameHandmade.self, forKey: .handmade)
+        engine = try? c.decodeIfPresent(String.self, forKey: .engine)
     }
 
     /// The commits that touch the game itself: its profile, or a fix naming it.
@@ -1347,6 +1355,7 @@ public struct ConfigAnswer: Codable, Equatable {
     public var config: BuilderConfig
     public var builder: BuilderInfo
 }
+
 
 /// What a game is built for, once one of the two turned on or off
 /// (`api platform`); turning one on follows the game.

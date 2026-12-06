@@ -21,6 +21,7 @@ import SwiftUI
 
 struct GameDetailView: View {
     @EnvironmentObject private var model: AppModel
+    @StateObject private var engineCatalog = EngineCatalog()
     let game: Game
 
     var body: some View {
@@ -93,6 +94,8 @@ struct GameDetailView: View {
             ForceDamagedSheet(ask: ask)
                 .environmentObject(model)
         }
+        // The engines' labels, for the engine badge of its build.
+        .task { await engineCatalog.load(model.engine) }
     }
 
     private var header: some View {
@@ -324,6 +327,12 @@ struct GameDetailView: View {
                 if let build = game.build {
                     Fact(tr("gameDetail.built", "Built"), build.date.map { Format.date($0) } ?? build.builtAt)
                     Fact("nxnative", String(build.commit.prefix(12)), link: model.library?.engine?.page(of: build.commit))
+                    if let engine = game.engine {
+                        Fact(tr("game.engine", "Engine"), engineCatalog.label(engine))
+                    }
+                    if let profile = game.buildProfile {
+                        Fact(tr("game.profile", "Profile"), profile)
+                    }
                     if let duration = build.duration, duration > 0 { Fact(tr("gameDetail.took", "Took"), Format.duration(duration)) }
                     if let version = build.version, !version.isEmpty { Fact(tr("common.version", "Version"), version) }
                     if let toolchain = build.toolchain, !toolchain.isEmpty { Fact(tr("gameDetail.with", "With"), toolchain) }
@@ -333,6 +342,8 @@ struct GameDetailView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
+                Divider()
+                ProfilePickerButton(tr("game.profilePicker", "Performance profile…"), titleId: game.titleID)
                 if let ipa = game.ipa {
                     Divider()
                     Fact("IPA", ipa.present ? Format.size(ipa.size) : tr("gameDetail.missing", "missing"))

@@ -43,13 +43,16 @@ this Mac alone is planned as an IPA is, from its app's last build.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from . import engines
 from . import fallback, force as forces
 from . import ipa as ipas
 from . import build_for, handmade, macapps
+from . import profiles as profile_catalog
 from .config import Config
 from .engine import Commit, Engine, Profile
 from .i18n import t
@@ -86,6 +89,10 @@ class Entry:
     # Integrity warnings of a forced build (its NUP found damaged, checks.py),
     # non-blocking: listed in the details, the batch's log and the report.
     warnings: list[dict] = field(default_factory=list)
+    # The build engine (engines.py) and performance profile (profiles.py) the
+    # plan resolved for it: "nxnative" unless the tables say otherwise.
+    engine: str = "nxnative"
+    build_profile: str = "nxnative"
 
     @property
     def title_id(self) -> str:
@@ -120,6 +127,8 @@ def plan(
     held: dict[str, dict] | None = None,
     source: str = "",
     damaged: dict[str, dict] | None = None,
+    engine_table: engines.EngineTable | None = None,
+    profile_table: profile_catalog.ProfileTable | None = None,
 ) -> Plan:
     """HELD: the games whose split differed from their profile's, as
     fallback.splits() gives them. SOURCE: the nxnative the games are built
@@ -163,6 +172,9 @@ def plan(
             entry.reasons = ["damaged"]
             entry.detail = t("plan.damaged", count=found.get("damaged") or 0, files=found.get("files") or 0) if found.get("damaged") else t("plan.damaged_container")
             continue
+        entry.engine = _engine_for(game.title_id, config, engine_table, "ios" if ios else "mac")
+        entry.build_profile = profile_catalog.resolve_for(game.title_id, profile_table)
+
 
         build: Build | MacBuild | None
         if ios:
@@ -262,6 +274,18 @@ def plan(
     for entry in entries:
         _mac(entry, config, mac, kept, head, prints)
     return Plan(head=head, entries=entries, notes=list(notes), profiles=profiles)
+
+
+def _engine_for(title_id: str, config: Config, table: engines.EngineTable | None, platform: str) -> str:
+    """The engine a game builds with for PLATFORM: the settings', else the
+    table's, else the default; one that cannot build PLATFORM (an iOS-only
+    engine asked for a Mac app) falls back to nxnative, with a warning."""
+    engine_id = engines.resolve_for(title_id, config, table)
+    if not engines.supports_platform(engine_id, platform):
+        logging.getLogger(__name__).warning(
+            "engine %s cannot build %s for %s; building it with %s", engine_id, platform, title_id, engines.DEFAULT_ENGINE_ID)
+        return engines.DEFAULT_ENGINE_ID
+    return engine_id
 
 
 def _finish(entry: Entry, reasons: list[str], details: list[str], head: str, prints: dict[str, str], attempt, build) -> None:

@@ -44,7 +44,8 @@ class Build:
     duration: float = 0.0
     origin: str = "builder"  # "builder", "ipa" (read from the IPA), or "handmade" (nxnative's own commands built it: handmade.py)
     dirty: bool = False
-    engine: str = ""  # the nxnative it was made from, "<repository>#<branch>" (targets.key); "" before builds said it
+    engine: str = "nxnative"  # the build_for source key (url#branch) the build was made from; records from before it was recorded fall back to the settings' (build_for.recorded)
+    build_engine: str = "nxnative"  # engines.py's id of the build engine it was made with; "nxnative" unless the plan resolved another
     # The GPUs its pipeline archive was made for ("g18p", pipelines.py):
     # none for a game whose profile asks for none, or before builds said it.
     gpus: list[str] = field(default_factory=list)
@@ -76,7 +77,8 @@ class MacBuild:
     name: str = ""
     duration: float = 0.0
     dirty: bool = False
-    engine: str = ""  # as Build's
+    engine: str = "nxnative"  # as Build's (the build_for source key)
+    build_engine: str = "nxnative"  # as Build's
     origin: str = "builder"  # "builder", or "handmade" (nxnative's own commands built it: handmade.py)
     source: str = ""  # a handmade build's own app, beside the game's files
 

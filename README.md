@@ -111,6 +111,14 @@ Measurements of your game sessions, such as the frame rate and the memory, so th
 
 Cartouche ships no games, no keys and no firmware, and never downloads them: it has no catalogue of downloadable games, no link to one, and no public storage. You import games you own and built yourself. See [LEGAL.md](LEGAL.md).
 
+## Features of this fork
+
+On top of Cartouche, this fork's Builder adds:
+
+- **Force build (« Compiler quand même »).** A Switch 2 game whose NUP was found damaged is left out of the builds; asked for explicitly, it is built once with nxnative's `--allow-damaged`, its warnings listed first ([docs/force-build.md](docs/force-build.md)).
+- **Alternate build engines.** Another registered fork of nxnative can build the games the catalog sends to it, from its own checkout, with its own build folders; kid-with-sword is registered, and the Mac app's picker follows the registry ([docs/engines.md](docs/engines.md)).
+- **Performance profiles.** Per game, an overlay of nxnative's own game profiles, handed to the build through `DM_GAMES_DIR`, chosen in the app's picker ([docs/profiles.md](docs/profiles.md)).
+
 ## Repository
 
 | Path | What it holds |

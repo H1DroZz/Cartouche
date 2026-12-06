@@ -413,6 +413,7 @@ class World:
                 "info": plistlib.loads(archive.read(f"{app}/Info.plist")),
                 "inputs": json.loads(archive.read(f"{app}/sim/inputs.json")),
                 "args": json.loads(archive.read(f"{app}/sim/args.json")),
+                "env": json.loads(archive.read(f"{app}/sim/env.json")) if f"{app}/sim/env.json" in names else {},
                 "names": names,
             }
 
@@ -455,6 +456,7 @@ class World:
             "info": plistlib.loads((app / "Contents" / "Info.plist").read_bytes()),
             "inputs": json.loads((sim / "inputs.json").read_text()),
             "args": json.loads((sim / "args.json").read_text()),
+            "env": json.loads((sim / "env.json").read_text()) if (sim / "env.json").is_file() else {},
         }
 
     def close(self) -> None:

@@ -4351,6 +4351,276 @@
         }
       }
     },
+    "engines.entry_not_object" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: der Tabelleneintrag {entry} ist kein Objekt; ausgelassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: table entry {entry} is not an object; left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: la entrada de la tabla {entry} no es un objeto; se descarta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : l'entrée du tableau {entry} n'est pas un objet ; laissée de côté"
+          }
+        }
+      }
+    },
+    "engines.entry_not_title_engine" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: der Tabelleneintrag {entry} ist keine Titel-ID mit einer Engine-id; ausgelassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: table entry {entry} is not a title ID with an engine id; left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: la entrada de la tabla {entry} no es un title ID con un id de motor; se descarta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : l'entrée du tableau {entry} n'est pas un title ID avec un id de moteur ; laissée de côté"
+          }
+        }
+      }
+    },
+    "engines.table_default" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: der Standardwert {found} der Tabelle ist keine Engine-id; der Standard-Engine baut jedes Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: the table's default {found} is not an engine id; the default engine builds every game"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: el motor predeterminado de la tabla, {found}, no es un id de motor; el motor predeterminado compila cada juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : le moteur par défaut du tableau, {found}, n'est pas un id de moteur ; le moteur par défaut construit chaque jeu"
+          }
+        }
+      }
+    },
+    "engines.table_games_not_list" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: die Spiele der Tabelle sind keine Liste; der Standard-Engine baut jedes Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: the table's games are not a list; the default engine builds every game"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: los juegos de la tabla no son una lista; el motor predeterminado compila cada juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : les jeux du tableau ne sont pas une liste ; le moteur par défaut construit chaque jeu"
+          }
+        }
+      }
+    },
+    "engines.table_not_object" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: die Tabelle ist kein JSON-Objekt; der Standard-Engine baut jedes Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: the table is not a JSON object; the default engine builds every game"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: la tabla no es un objeto JSON; el motor predeterminado compila cada juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : le tableau n'est pas un objet JSON ; le moteur par défaut construit chaque jeu"
+          }
+        }
+      }
+    },
+    "engines.table_parse" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: {path} lässt sich nicht lesen ({error}); der Standard-Engine baut jedes Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: {path} does not parse ({error}); the default engine builds every game"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: {path} no se puede leer ({error}); el motor predeterminado compila cada juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : {path} ne se lit pas ({error}) ; le moteur par défaut construit chaque jeu"
+          }
+        }
+      }
+    },
+    "engines.table_schema" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: das Schema der Tabelle ist {found}, nicht {expected}; der Standard-Engine baut jedes Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: the table's schema is {found}, not {expected}; the default engine builds every game"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: el esquema de la tabla es {found}, no {expected}; el motor predeterminado compila cada juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : le schéma du tableau est {found}, pas {expected} ; le moteur par défaut construit chaque jeu"
+          }
+        }
+      }
+    },
+    "engines.unknown" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unbekannter Build-Engine „{engine_id}“; die Engines: {engines}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown build engine \"{engine_id}\"; the engines: {engines}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motor de compilación desconocido «{engine_id}»; los motores: {engines}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moteur de compilation inconnu « {engine_id} » ; les moteurs : {engines}"
+          }
+        }
+      }
+    },
+    "engines.unknown_engine_entry" : {
+      "comment" : "The build engines (engines.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: die Titel-ID {title_id} ist auf die Engine „{engine}“ gesetzt, die das Register nicht kennt; sie wird mit „{fallback}“ gebaut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: title ID {title_id} is set to engine \"{engine}\", which the registry does not know; it is built with \"{fallback}\""
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines: el title ID {title_id} está asignado al motor «{engine}», que el registro no conoce; se compila con «{fallback}»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "engines : le title ID {title_id} est réglé sur le moteur « {engine} », que le registre ne connaît pas ; il est construit avec « {fallback} »"
+          }
+        }
+      }
+    },
     "fallback.back" : {
       "comment" : "nxnative's newest commit, when it does not build (fallback.py)",
       "extractionState" : "manual",
@@ -4887,6 +5157,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xcode {found} est plus ancien que Xcode {wanted}, dont nxnative utilise le compilateur Metal pour les shaders : mettez Xcode à jour dans l'App Store (la page « Outils du Mac » le fait avec vous)."
+          }
+        }
+      }
+    },
+    "force.flag" : {
+      "comment" : "Force build (« Compiler quand même », force.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem gebaut: --allow-damaged wurde an nxnative übergeben, seine beschädigten Dateien so gepackt, wie sie sind"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built anyway: --allow-damaged was passed to nxnative, its damaged files packed as they are"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilado de todos modos: --allow-damaged se pasó a nxnative, sus archivos dañados empaquetados tal cual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilé quand même : --allow-damaged a été passé à nxnative, ses fichiers endommagés embarqués tels quels"
+          }
+        }
+      }
+    },
+    "force.warning_container" : {
+      "comment" : "Force build (« Compiler quand même », force.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sein NUP ist abgeschnitten oder sein Inhaltsverzeichnis passt nicht dazu (teilweise kopiert oder heruntergeladen?)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its NUP is cut short, or its table of contents does not match it (copied or downloaded partly?)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su NUP está incompleto o su tabla de contenidos no coincide (¿copiado o descargado en parte?)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son NUP est incomplet, ou sa table des matières ne correspond pas (copié ou téléchargé en partie ?)"
+          }
+        }
+      }
+    },
+    "force.warning_files" : {
+      "comment" : "Force build (« Compiler quand même », force.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{damaged} seiner {files} Dateien sind nicht die, die sein NUP angibt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{damaged} of its {files} files are not the ones its NUP says it holds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{damaged} de sus {files} archivos no son los que dice su NUP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{damaged} de ses {files} fichiers ne sont pas ceux que son NUP dit contenir"
+          }
+        }
+      }
+    },
+    "force.warning_unknown" : {
+      "comment" : "Force build (« Compiler quand même », force.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sein NUP konnte nicht geprüft werden (sein Protokoll sagt warum)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its NUP could not be checked (its log says why)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar su NUP (su registro dice por qué)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son NUP n'a pas pu être vérifié (son journal dit pourquoi)"
           }
         }
       }
@@ -8187,6 +8577,396 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À jour (nxnative {commit})"
+          }
+        }
+      }
+    },
+    "profiles.entry_not_object" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: der Tabelleneintrag {entry} ist kein Objekt; ausgelassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: table entry {entry} is not an object; left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: la entrada de la tabla {entry} no es un objeto; se descarta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : l'entrée du tableau {entry} n'est pas un objet ; laissée de côté"
+          }
+        }
+      }
+    },
+    "profiles.entry_not_title_profile" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: der Tabelleneintrag {entry} ist keine Titel-ID mit einem bekannten Profil; ausgelassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: table entry {entry} is not a title ID with a known profile; left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: la entrada de la tabla {entry} no es un title ID con un perfil conocido; se descarta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : l'entrée du tableau {entry} n'est pas un title ID avec un profil connu ; laissée de côté"
+          }
+        }
+      }
+    },
+    "profiles.games_not_list" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: die Spiele der Tabelle sind keine Liste; jedes Spiel wird mit dem Standardprofil gebaut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: the table's games are not a list; every game is built with the default profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: los juegos de la tabla no son una lista; cada juego se compila con el perfil predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : les jeux du tableau ne sont pas une liste ; chaque jeu est construit avec le profil par défaut"
+          }
+        }
+      }
+    },
+    "profiles.no_overlay_for_game" : {
+      "comment" : "A game's profile, as `api profiles` answers it (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Profil „{profile}“ hat keinen Eintrag für dieses Spiel; nxnatives eigenes Profil baut es."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The \"{profile}\" profile has no entry for this game; nxnative's own profile builds it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El perfil «{profile}» no tiene entrada para este juego; lo compila el propio perfil de nxnative."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le profil « {profile} » n'a pas d'entrée pour ce jeu ; c'est le profil de nxnative lui-même qui le construit."
+          }
+        }
+      }
+    },
+    "profiles.profile_entry_invalid" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: der Profileintrag {spec} ist keine id mit einer Bezeichnung; ausgelassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: profile entry {spec} is not an id with a label; left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: la entrada de perfil {spec} no es un id con una etiqueta; se descarta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : l'entrée de profil {spec} n'est pas un id avec un libellé ; laissée de côté"
+          }
+        }
+      }
+    },
+    "profiles.profile_entry_not_object" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: der Profileintrag {spec} ist kein Objekt; ausgelassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: profile entry {spec} is not an object; left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: la entrada de perfil {spec} no es un objeto; se descarta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : l'entrée de profil {spec} n'est pas un objet ; laissée de côté"
+          }
+        }
+      }
+    },
+    "profiles.profiles_not_list" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: die Profile der Tabelle sind keine Liste; das Register ist leer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: the table's profiles are not a list; the register is empty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: los perfiles de la tabla no son una lista; el registro está vacío"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : les profils du tableau ne sont pas une liste ; le registre est vide"
+          }
+        }
+      }
+    },
+    "profiles.table_default" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: der Standardwert {found} der Tabelle ist kein bekanntes Profil; „{fallback}“ baut jedes Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: the table's default {found} is not a known profile; \"{fallback}\" builds every game"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: el perfil predeterminado de la tabla, {found}, no es un perfil conocido; «{fallback}» compila cada juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : le profil par défaut du tableau, {found}, n'est pas un profil connu ; « {fallback} » construit chaque jeu"
+          }
+        }
+      }
+    },
+    "profiles.table_not_object" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: die Tabelle ist kein JSON-Objekt; jedes Spiel wird mit dem Standardprofil gebaut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: the table is not a JSON object; every game is built with the default profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: la tabla no es un objeto JSON; cada juego se compila con el perfil predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : le tableau n'est pas un objet JSON ; chaque jeu est construit avec le profil par défaut"
+          }
+        }
+      }
+    },
+    "profiles.table_parse" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: {path} lässt sich nicht lesen ({error}); jedes Spiel wird mit dem Standardprofil gebaut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: {path} does not parse ({error}); every game is built with the default profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: {path} no se puede leer ({error}); cada juego se compila con el perfil predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : {path} ne se lit pas ({error}) ; chaque jeu est construit avec le profil par défaut"
+          }
+        }
+      }
+    },
+    "profiles.table_schema" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: das Schema der Tabelle ist {found}, nicht {expected}; jedes Spiel wird mit dem Standardprofil gebaut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: the table's schema is {found}, not {expected}; every game is built with the default profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: el esquema de la tabla es {found}, no {expected}; cada juego se compila con el perfil predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : le schéma du tableau est {found}, pas {expected} ; chaque jeu est construit avec le profil par défaut"
+          }
+        }
+      }
+    },
+    "profiles.unknown_profile_entry" : {
+      "comment" : "The performance profiles' table (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: die Titel-ID {title_id} ist auf das Profil „{profile}“ gesetzt, das das Register nicht kennt; es wird mit „{fallback}“ gebaut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: title ID {title_id} is set to profile \"{profile}\", which the register does not know; it is built with \"{fallback}\""
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles: el title ID {title_id} está asignado al perfil «{profile}», que el registro no conoce; se compila con «{fallback}»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profiles : le title ID {title_id} est réglé sur le profil « {profile} », que le registre ne connaît pas ; il est construit avec « {fallback} »"
+          }
+        }
+      }
+    },
+    "profiles.unknown_profile_fallback" : {
+      "comment" : "A game's profile, as `api profiles` answers it (profiles.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tabelle nennt für dieses Spiel das Profil „{found}“, das das Register nicht aufführt; es wird mit „{profile}“ gebaut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The table sets the profile \"{found}\" for this game, which the register does not list; it is built with \"{profile}\"."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tabla asigna a este juego el perfil «{found}», que el registro no incluye; se compila con «{profile}»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tableau donne à ce jeu le profil « {found} », que le registre ne liste pas ; il est construit avec « {profile} »."
           }
         }
       }

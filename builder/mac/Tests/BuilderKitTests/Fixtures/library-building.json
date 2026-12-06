@@ -1,14 +1,14 @@
 {
   "api": 1,
-  "checked": "2026-11-13T21:49:06+00:00",
+  "checked": "2026-12-06T15:29:05+00:00",
   "engine": {
     "branch": "main",
     "commit_url": "",
-    "head": "04354859e9553bdef84af008d1b37871eeef82bf",
+    "head": "94884a7610947d43b98a1b5a8d170bc013dfc98b",
     "kind": "custom",
-    "short": "04354859e955",
+    "short": "94884a761094",
     "subject": "Super Mario Odyssey: the cap (PR #4)",
-    "time": 1794606545,
+    "time": 1796570944,
     "url": "/Users/player/Builder/remote"
   },
   "folders": {
@@ -43,7 +43,7 @@
       "aliases": [],
       "attempt": null,
       "build": {
-        "built_at": "2026-11-09T21:15:52+00:00",
+        "built_at": "2026-11-09T21:15:52+01:00",
         "chain": "",
         "commit": "000000000000",
         "dirty": false,
@@ -106,17 +106,18 @@
       "aliases": [],
       "attempt": null,
       "build": {
-        "built_at": "2026-11-13T21:49:05+00:00",
+        "built_at": "2026-12-06T15:29:03+00:00",
         "chain": "abcdef012345",
-        "commit": "387149ac481b",
+        "commit": "682803a5845a",
         "dirty": false,
-        "duration": 0.038002123000296706,
+        "duration": 0.15686284599905775,
         "origin": "builder",
         "size": 846,
         "source": "",
         "toolchain": "",
         "version": "1.0.0"
       },
+      "build_profile": "nxnative",
       "change_counts": {
         "named": 1,
         "profile": 0,
@@ -125,22 +126,23 @@
       "changes": [
         {
           "kind": "named",
-          "sha": "24bc9406a3fc108c9d2f7a01029668125988cef0",
-          "short": "24bc9406a3fc",
+          "sha": "8c24e07fb91b168bc5f36565f753937ef5b8d195",
+          "short": "8c24e07fb91b",
           "subject": "Mario Kart World: the menus (PR #3)",
-          "time": 1794606545
+          "time": 1796570944
         },
         {
           "kind": "shared",
-          "sha": "04354859e9553bdef84af008d1b37871eeef82bf",
-          "short": "04354859e955",
+          "sha": "94884a7610947d43b98a1b5a8d170bc013dfc98b",
+          "short": "94884a761094",
           "subject": "Super Mario Odyssey: the cap (PR #4)",
-          "time": 1794606545
+          "time": 1796570944
         }
       ],
       "check": null,
       "detail": "An nxnative commit names it: Mario Kart World: the menus (PR #3)",
       "due": true,
+      "engine": "nxnative",
       "followed": true,
       "handmade": null,
       "icon": "/Users/player/Builder/home/icons/0400C3F00006E000.jpg",
@@ -155,11 +157,11 @@
         "alone": false,
         "app": null,
         "attempt": {
-          "at": "2026-11-13T21:49:05+00:00",
-          "commit": "387149ac481b",
+          "at": "2026-12-06T15:29:04+00:00",
+          "commit": "682803a5845a",
           "error": "the Mac host did not build (exit 1): see mac_host.log",
-          "fingerprint": "6a436c7a759f3c0547379415",
-          "log": "/Users/player/Builder/home/logs/0400C3F00006E000/2026-11-13_21-49-05.log",
+          "fingerprint": "d3b4414f45b556c813d61505",
+          "log": "/Users/player/Builder/home/logs/0400C3F00006E000/2026-12-06_16-29-03.log",
           "result": "failed",
           "toolchain": ""
         },
@@ -181,7 +183,7 @@
       "profile": true,
       "progress": {
         "cause": "",
-        "commit": "04354859e955",
+        "commit": "94884a761094",
         "detail": "An nxnative commit names it: Mario Kart World: the menus (PR #3)",
         "duration": 0.0,
         "ended": "",
@@ -222,7 +224,7 @@
         "room": {},
         "split": false,
         "stage": "shaders",
-        "started": "2026-11-13T21:49:05+00:00",
+        "started": "2026-12-06T15:29:05+00:00",
         "state": "building",
         "step": "",
         "title_id": "0400C3F00006E000"
@@ -238,26 +240,27 @@
     {
       "aliases": [],
       "attempt": {
-        "at": "2026-11-13T21:49:05+00:00",
-        "commit": "04354859e955",
+        "at": "2026-12-06T15:29:04+00:00",
+        "commit": "94884a761094",
         "error": "the fake build failed on purpose",
-        "fingerprint": "54206c15d7dd378429e4a872",
-        "log": "/Users/player/Builder/home/logs/0100000000010000/2026-11-13_21-49-05.log",
+        "fingerprint": "406e7f4201655460c19563b9",
+        "log": "/Users/player/Builder/home/logs/0100000000010000/2026-12-06_16-29-04.log",
         "result": "failed",
         "toolchain": ""
       },
       "build": {
-        "built_at": "2026-11-13T21:49:05+00:00",
+        "built_at": "2026-12-06T15:29:04+00:00",
         "chain": "abcdef012345",
-        "commit": "387149ac481b",
+        "commit": "682803a5845a",
         "dirty": false,
-        "duration": 0.03770910699995511,
+        "duration": 0.154208579000624,
         "origin": "builder",
         "size": 849,
         "source": "",
         "toolchain": "",
         "version": "1.0.0"
       },
+      "build_profile": "nxnative",
       "change_counts": {
         "named": 1,
         "profile": 0,
@@ -266,22 +269,23 @@
       "changes": [
         {
           "kind": "named",
-          "sha": "04354859e9553bdef84af008d1b37871eeef82bf",
-          "short": "04354859e955",
+          "sha": "94884a7610947d43b98a1b5a8d170bc013dfc98b",
+          "short": "94884a761094",
           "subject": "Super Mario Odyssey: the cap (PR #4)",
-          "time": 1794606545
+          "time": 1796570944
         },
         {
           "kind": "shared",
-          "sha": "24bc9406a3fc108c9d2f7a01029668125988cef0",
-          "short": "24bc9406a3fc",
+          "sha": "8c24e07fb91b168bc5f36565f753937ef5b8d195",
+          "short": "8c24e07fb91b",
           "subject": "Mario Kart World: the menus (PR #3)",
-          "time": 1794606545
+          "time": 1796570944
         }
       ],
       "check": null,
       "detail": "Failed at this nxnative commit (the fake build failed on purpose); tried again when nxnative or its files change",
       "due": false,
+      "engine": "nxnative",
       "followed": true,
       "handmade": null,
       "icon": "/Users/player/Builder/home/icons/0100000000010000.jpg",
@@ -303,11 +307,11 @@
         "attempt": null,
         "behind": false,
         "build": {
-          "built_at": "2026-11-13T21:49:05+00:00",
+          "built_at": "2026-12-06T15:29:04+00:00",
           "chain": "abcdef012345",
-          "commit": "387149ac481b",
+          "commit": "682803a5845a",
           "dirty": false,
-          "duration": 0.0394491309998557,
+          "duration": 0.15407606799999485,
           "origin": "builder",
           "size": 1604,
           "source": "",
@@ -348,8 +352,8 @@
   "nup_checks": 0,
   "problems": [],
   "room": {
-    "folders": 1,
-    "free_gb": 29,
+    "folders": 2,
+    "free_gb": 14,
     "keep_gb": 0
   },
   "taking_in": 0,

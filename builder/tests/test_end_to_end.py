@@ -36,7 +36,8 @@ import uuid
 from pathlib import Path
 from unittest import mock
 
-from cartouche_builder import i18n
+from cartouche_builder import checks, config as configs, i18n
+from cartouche_builder.state import now_iso
 from cartouche_builder.i18n import t
 
 from world import (
@@ -772,6 +773,7 @@ class ForceBuild(Failures):
         self.assertEqual(game["error"], t("cause.damaged", part=t("cause.damaged_update", version="v131072")))
         log = sorted((self.world.home / "logs" / COMET).glob("*.log"))[-1].read_text()
         self.assertNotIn("--allow-damaged", log.splitlines()[0])
+
 
 # ---- The games on this Mac ------------------------------------------------------------------
 

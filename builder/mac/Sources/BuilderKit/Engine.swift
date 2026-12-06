@@ -80,7 +80,7 @@ public struct BuilderHome: Equatable, Sendable {
 public enum SettingsFile {
     /// The settings' version, as config.py's VERSION: a file the app starts
     /// is not one of an older builder's (test_app_contract.py checks it).
-    public static let version = 2
+    public static let version = 3
 
     public static func read(_ home: BuilderHome) -> BuilderConfig {
         guard let data = try? Data(contentsOf: home.config), let saved = object(data),
@@ -315,6 +315,38 @@ public final class Engine: @unchecked Sendable {
     public func setConfig(_ changes: [String: Any]) async throws -> ConfigAnswer {
         let data = try JSONSerialization.data(withJSONObject: changes, options: [.sortedKeys])
         return try await api(ConfigAnswer.self, ["config", "--set", String(decoding: data, as: UTF8.self)], timeout: 120)
+    }
+
+    /// The build engines the engine's registry knows (engines.py's
+    /// list_engines()): the settings' engine picker lists what this answers,
+    /// without naming an engine here, so a new one appears in the app
+    /// without a change to it.
+    public func engines() async throws -> EnginesAnswer {
+        try await api(EnginesAnswer.self, ["engines"], timeout: 120)
+    }
+
+    /// Sets the build engine to ENGINE ("auto", or an engine's id), as
+    /// `api config engine ENGINE` does (engines.py resolves it per game).
+    public func setEngine(_ engine: String) async throws -> ConfigAnswer {
+        try await api(ConfigAnswer.self, ["config", "engine", engine], timeout: 120)
+    }
+
+    /// The performance profiles the register knows (profiles.py's
+    /// list_profiles()): the game's profile picker lists what this answers,
+    /// so a new profile appears in the app without a change to it.
+    public func profiles() async throws -> ProfilesAnswer {
+        try await api(ProfilesAnswer.self, ["profiles"], timeout: 120)
+    }
+
+    /// One game's performance profile, as `api profiles <title ID>` answers it.
+    public func profile(_ titleID: String) async throws -> ProfileAnswer {
+        try await api(ProfileAnswer.self, ["profiles", titleID], timeout: 120)
+    }
+
+    /// Keeps PROFILE_ID for the game (`api profiles --set`), and answers the
+    /// game's profile again.
+    public func setProfile(_ titleID: String, _ profileId: String) async throws -> ProfileAnswer {
+        try await api(ProfileAnswer.self, ["profiles", "--set", titleID, profileId], timeout: 120)
     }
 
     public func follow(_ titleID: String, _ followed: Bool) async throws {

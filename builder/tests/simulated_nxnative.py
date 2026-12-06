@@ -693,12 +693,16 @@ def main(args: argparse.Namespace) -> None:
     partial = out.with_name(f".{out.name}.partial")
     out.parent.mkdir(parents=True, exist_ok=True)
     now = time.localtime()[:6]
+    # What the build was given of the profile overlays (DM_GAMES_DIR,
+    # DM_GAMES_FIRST), for the end-to-end tests of profiles.py.
+    dm_env = json.dumps({k: v for k, v in os.environ.items() if k in ("DM_GAMES_DIR", "DM_GAMES_FIRST")})
     with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(zipfile.ZipInfo(app + "Info.plist", now), plistlib.dumps(info))
         archive.writestr(zipfile.ZipInfo(app + "nxnative", now), b"\xcf\xfa\xed\xfe simulated host of " + title_id.encode())
         archive.writestr(zipfile.ZipInfo(app + "dm/launcher.json", now), json.dumps({"schema": 1, "game": title_id, "settings": []}))
         archive.writestr(zipfile.ZipInfo(app + "sim/inputs.json", now), json.dumps({"kind": family.kind, "files": inputs, "dlc": family.dlc}, indent=1))
-        archive.writestr(zipfile.ZipInfo(app + "sim/args.json", now), json.dumps(sys.argv[1:]))
+        archive.writestr(zipfile.ZipInfo(app + "sim/args.json", now), json.dumps(sys.argv))
+        archive.writestr(zipfile.ZipInfo(app + "sim/env.json", now), dm_env)
         padding = asked(plan, "ipa_bytes", title_id)
         if padding:
             entry = zipfile.ZipInfo(app + "sim/padding.bin", now)
@@ -829,7 +833,9 @@ def build_mac_app(args: argparse.Namespace, plan: dict, family: Family, work: Pa
     PROG.step("game files")
     shutil.copytree(work / "extract", contents / "Resources" / "romfs")
     (contents / "Resources" / "sim" / "inputs.json").write_text(json.dumps({"kind": family.kind, "files": inputs, "dlc": family.dlc}, indent=1))
-    (contents / "Resources" / "sim" / "args.json").write_text(json.dumps(sys.argv[1:]))
+    (contents / "Resources" / "sim" / "args.json").write_text(json.dumps(sys.argv))
+    dm_env = json.dumps({k: v for k, v in os.environ.items() if k in ("DM_GAMES_DIR", "DM_GAMES_FIRST")})
+    (contents / "Resources" / "sim" / "env.json").write_text(dm_env)
     # In place of the app there once whole, as RENAME_SWAP or its moves do.
     if out.exists():
         shutil.rmtree(aside, ignore_errors=True)

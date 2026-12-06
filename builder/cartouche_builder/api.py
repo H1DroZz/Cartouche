@@ -63,7 +63,7 @@ import zipfile
 from dataclasses import asdict, fields
 from pathlib import Path
 
-from . import __version__, batch, checks, cheats, config as configs, disks, failure, fallback, handmade, ipa as ipas, macapps, modcode, schedule, shares, storage, build_for, titles, toolchain
+from . import __version__, batch, checks, cheats, config as configs, disks, engines, failure, fallback, force, handmade, ipa as ipas, library as libraries, macapps, modcode, profiles as profile_catalog, schedule, shares, storage, build_for, titles, toolchain
 from . import queue as queues
 from . import status as statuses
 from .engine import Commit, EngineError
@@ -129,6 +129,10 @@ def main(argv: list[str]) -> int:
     mod_parser.add_argument("--build")
     warnings_parser = commands.add_parser("nup-warnings")
     warnings_parser.add_argument("title_id")
+    commands.add_parser("engines")
+    profiles_parser = commands.add_parser("profiles")
+    profiles_parser.add_argument("title_id", nargs="?")
+    profiles_parser.add_argument("--set", nargs=2, metavar=("TITLE_ID", "PROFILE_ID"))
     try:
         args = parser.parse_args(argv)
     except SystemExit as exit_:
@@ -155,6 +159,8 @@ def main(argv: list[str]) -> int:
             "queue": lambda: queue(ctx, args.action, getattr(args, "title_ids", []), getattr(args, "force", False)),
             "prepare-mod": lambda: prepare_mod(ctx, args.folder, args.build),
             "nup-warnings": lambda: nup_warnings(ctx, args.title_id),
+            "engines": lambda: {"engines": engines.list_engines(), "default": engines.DEFAULT_ENGINE_ID},
+            "profiles": lambda: profiles_answer(ctx, getattr(args, "title_id", None), getattr(args, "set", None)),
         }[args.command]
         return _answer({"api": API_VERSION, **handler()})
     except BadRequest as error:
@@ -181,6 +187,29 @@ def main(argv: list[str]) -> int:
         # Its traceback goes where the app keeps what the engine says.
         traceback.print_exc(file=sys.stderr)
         return _answer({"error": {"kind": "unexpected", "message": f"{type(error).__name__}: {error}", **failure.describe(error)}}, 3)
+
+
+def profiles_answer(ctx: batch.Context, title_id: str | None, set_pair: list[str] | None) -> dict:
+    """`api profiles`: the register of performance profiles (profiles.py's
+    list_profiles); `api profiles <title ID>`: one game's profile
+    (profiles.describe); `api profiles --set <title ID> <profile id>`: keeps
+    the choice in the catalog's profiles.json, then answers the game."""
+    table = ctx.profile_table
+    if set_pair:
+        tid, pid = set_pair[0].upper(), set_pair[1]
+        if not titles.is_title_id(tid):
+            raise BadRequest(t("cli.bad_ids", ids=set_pair[0]))
+        if pid not in table.known():
+            raise BadRequest(f'profile "{pid}" is not one of: {", ".join(sorted(table.known()))}')
+        profile_catalog.set_game(table, tid, pid)
+        profile_catalog.save_table(table)
+        return profile_catalog.describe(tid, table)
+    if title_id:
+        tid = title_id.upper()
+        if not titles.is_title_id(tid):
+            raise BadRequest(t("cli.bad_ids", ids=title_id))
+        return profile_catalog.describe(tid, table)
+    return {"profiles": profile_catalog.list_profiles(table), "default": table.default}
 
 
 def _no_space(error: BaseException, where: Path) -> int:
@@ -551,6 +580,8 @@ def game_json(ctx: batch.Context, entry, running: dict | None, profiles: dict, p
         "source_size": game.size,
         "followed": entry.selected,
         "profile": entry.title_id in profiles,
+        "engine": entry.engine,
+        "build_profile": entry.build_profile,
         "state": state_of(entry, running),
         "due": entry.build,
         "reasons": entry.reasons,

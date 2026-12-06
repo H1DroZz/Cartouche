@@ -160,6 +160,21 @@ class Settings(Home):
         paths.config.write_text(json.dumps({"sources": "/s", "version": 1}))
         self.assertFalse(configs.load(paths).setup_done)
 
+    def test_the_build_engine_setting(self):
+        # "auto" by default, and on a settings file of an older builder.
+        paths = Paths.default()
+        paths.root.mkdir(parents=True)
+        self.assertEqual(configs.load(paths).engine, "auto")  # no file at all
+        paths.config.write_text(json.dumps({"sources": "/s", "games": "/g", "version": 2}))
+        older = configs.load(paths)
+        self.assertEqual((older.engine, older.version), ("auto", configs.VERSION))
+        # A chosen engine stays once saved, and one the registry does not
+        # know is refused at once.
+        configs.save(paths, configs.Config(sources="/s", games="/g", engine="nxnative"))
+        self.assertEqual(configs.load(paths).engine, "nxnative")
+        with self.assertRaises(ValueError):
+            configs.save(paths, configs.Config(engine="gone"))
+
 
 class NothingOfAnotherTool(Home):
     """NxNative Batch Builder's files, where it left them in the player's

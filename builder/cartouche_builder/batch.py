@@ -41,7 +41,9 @@ from pathlib import Path
 from . import build as builds
 from . import config as configs
 from . import ipa as ipas
-from . import causes, checks, disks, failure, fallback, library, macapps, notify, pipelines, report, schedule, shares, build_for, toolchain
+from . import causes, checks, disks, engines, failure, fallback, library, macapps, notify, pipelines, report, schedule, shares, build_for, toolchain
+from . import force
+from . import profiles as profile_catalog
 from . import shelf as shelves
 from . import storage
 from . import queue as queues
@@ -157,6 +159,11 @@ class Context:
     # The nxnative the games are built from now: nxnative's, or the no-bc
     # fork for an iPhone whose GPU reads no BC (build_for.py).
     source: build_for.Source | None = None
+    # The title ID -> engine and -> profile tables of the catalog (engines.py,
+    # profiles.py): empty tables build every game with nxnative's own engine
+    # and profile, exactly as before they existed.
+    engine_table: engines.EngineTable = field(default_factory=engines.EngineTable)
+    profile_table: profile_catalog.ProfileTable = field(default_factory=profile_catalog.ProfileTable)
 
     @property
     def source_key(self) -> str:
@@ -193,7 +200,10 @@ def context(paths: Paths | None = None) -> Context:
         marker.unlink(missing_ok=True)
     source = build_for.current(config, paths)
     engine = Engine(paths.engine, source.url, source.branch)
-    return Context(paths, config, engine, store, source)
+    catalog = profile_catalog.catalog_root()
+    engine_table = engines.load_table(catalog / "engines.json") if (catalog / "engines.json").is_file() else engines.EngineTable()
+    profile_table = profile_catalog.load_table([catalog / "profiles.json"])
+    return Context(paths, config, engine, store, source, engine_table, profile_table)
 
 
 def known_names(ctx: Context) -> dict[str, str]:
@@ -234,7 +244,8 @@ def survey(ctx: Context, update: bool = True, force: set[str] | None = None, log
     identity = toolchain.identity(toolchain.environment(ctx.paths)) if sys.platform == "darwin" else ""
     games = [g for g in found.games if g.title_id in only] if only else found.games
     result = plan(games, ctx.engine, head, profiles, ctx.store, ctx.config, ctx.config.path("games"), identity, force, mac=macapps.place(ctx.config),
-                  held=fallback.splits(ctx.paths), source=ctx.source_key, damaged=checks.damaged(ctx.paths, games))
+                  held=fallback.splits(ctx.paths), source=ctx.source_key, damaged=checks.damaged(ctx.paths, games),
+                  engine_table=ctx.engine_table, profile_table=ctx.profile_table)
     result.issues = found.issues
     return result
 
@@ -289,7 +300,8 @@ class Runner:
     (entry), then its "progress" and "message", and "mac_built" (MacBuild),
     or "mac_cause", "mac_failed" (error) and "mac_attempt" (Attempt)."""
 
-    def __init__(self, ctx: Context, plan: Plan, entries: list[Entry], python: Path | None = None, on_event=None, stop: threading.Event | None = None, check_tools: bool = True, queue: bool = True):
+    def __init__(self, ctx: Context, plan: Plan, entries: list[Entry], python: Path | None = None, on_event=None, stop: threading.Event | None = None, check_tools: bool = True, queue: bool = True,
+                 force: set[str] | None = None):
         self.ctx = ctx
         self.plan = plan
         self.entries = list(entries)
@@ -595,6 +607,11 @@ class Runner:
             else:
                 source = game.folder
             work = writing = workspace.build_folder(title_id)
+            suffix = engines.work_dir_suffix(engine_id)
+            if suffix:
+                # Another engine's build folder, so its files never mix with
+                # nxnative's (NX2Apple's workDirSuffix).
+                work = work.with_name(work.name + suffix)
             # A NUP's DLC images, from the aoc folder beside it, for
             # nxnative's --aoc-dir: their links, outside the build folder.
             aoc = workspace.link_aoc(title_id, game.aoc) if game.kind == "nup" and game.aoc else None
@@ -632,14 +649,13 @@ class Runner:
                     # next, is made of them (macapps.py).
                     keep_extracted = (ctx.config.keep_extracted or entry.mac) if ctx.engine.supports("--keep-extracted") else None
                     archive[:] = [self._gpus(ctx, title_id, identity, log_path), pipelines.Watch()]
-                                          aoc=self._aoc(title_id, aoc), gpus=archive[0].option)
                     args = builds.command(self.python, script, source, work, out, keys, ctx.config.game_language, keep_extracted,
                                           aoc=self._aoc(title_id, aoc), gpus=archive[0].option, allow_damaged=allow_damaged,
                                           extra_args=engines.build_extra_args(engine_id))
                     return builds.run(
                         args,
-                        ctx.engine.root,
-                        toolchain.environment(ctx.paths),
+                        root,
+                        env,
                         log_path,
                         on_progress=lambda progress: self.on_event("progress", title_id, progress),
                         on_message=heard,
@@ -707,6 +723,7 @@ class Runner:
                     duration=result.duration,
                     dirty=info.dirty,
                     engine=ctx.source_key,
+                    build_engine=engine_id,
                     gpus=[] if archive[1].archive_failed else list(archive[0].gpus),
                 )
                 ctx.store.built(title_id, build)
@@ -721,7 +738,6 @@ class Runner:
             if entry.mac:
                 # Its Mac app, from the same files and commit as its IPA: a
                 # failure of its own, which leaves the IPA as it is.
-                self._mac_app(entry, source, work, keys, log_path, stop, print_, identity, aoc)
                 self._mac_app(entry, source, work, keys, log_path, stop, print_, identity, aoc, allow_damaged=allow_damaged, engine_id=engine_id, env=env)
         except BaseException as error:
             # What kept the game from building: its IPA's, or its Mac app's
@@ -864,7 +880,6 @@ class Runner:
         return aoc
 
     def _mac_app(self, entry: Entry, source: Path, work: Path, keys: Path | None, log_path: Path, stop: "_Stop", print_: str, identity: str,
-                 aoc: Path | None = None) -> None:
                  aoc: Path | None = None, allow_damaged: bool = False, engine_id: str = "nxnative", env: dict | None = None) -> None:
         """Builds the game's app for this Mac (nxnative's --platform mac-app),
         from the same files and the same nxnative commit as its IPA, and keeps
@@ -881,7 +896,10 @@ class Runner:
         folder = place.library
         writing: Path | None = work
         self.on_event("mac_start", title_id, entry)
-        out = ctx.workspace.root / NOTES / "out" / f"{title_id}.app"
+        if not engines.supports_platform(engine_id, "mac"):
+            self.log(f'engine "{engine_id}" builds no Mac app for {title_id}; building it with nxnative', title_id)
+            engine_id = engines.DEFAULT_ENGINE_ID
+        out = ctx.workspace.root / NOTES / "out" / f"{title_id}{engines.output_suffix(engine_id)}.app"
         try:
             if not place.packed and same_volume(_existing(folder), ctx.workspace.root):
                 # On the build folders' disk the app's game files are clones
@@ -896,7 +914,6 @@ class Runner:
             # The app's files are clones of the extracted ones: nxnative keeps
             # them whatever it is asked.
             keep_extracted = True if ctx.engine.supports("--keep-extracted") else None
-                                  aoc=self._aoc(title_id, aoc))
             root = engines.upstream_dir(ctx.paths, engine_id)
             script = root / "scripts" / "build_ipa_from_nsp.py"
             if not script.is_file():
@@ -907,8 +924,8 @@ class Runner:
             def nxnative() -> builds.Result:
                 return builds.run(
                     args,
-                    ctx.engine.root,
-                    toolchain.environment(ctx.paths),
+                    root,
+                    env if env is not None else toolchain.environment(ctx.paths),
                     log_path,
                     on_progress=lambda progress: self.on_event("progress", title_id, progress),
                     on_message=lambda message: self.on_event("message", title_id, message),
@@ -977,6 +994,7 @@ class Runner:
                 duration=result.duration,
                 dirty=info.dirty,
                 engine=ctx.source_key,
+                build_engine=engine_id,
             )
             ctx.store.mac_built(title_id, build)
             if split is not None:
@@ -1447,7 +1465,7 @@ def run_due(ctx: Context, update: bool = True, force: set[str] | None = None, on
                     say(t("batch.unbuilt", name=entry.game.display_name))
                 entries = [e for e in entries if e.title_id not in {a.title_id for a in aside}]
             status.planned(result.head, entries)
-            runner = Runner(ctx, result, entries, python=python, on_event=follow, stop=stop, check_tools=check_tools)
+            runner = Runner(ctx, result, entries, python=python, on_event=follow, stop=stop, check_tools=check_tools, force=force)
             summary = runner.run(close=close)
         except BaseException as error:
             if not held.released:

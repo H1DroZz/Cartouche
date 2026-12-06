@@ -27,7 +27,7 @@ POLICIES = ("weekly", "always", "never")
 # A device's model identifier, as config.build_for names one (build_for.py).
 MODEL = re.compile(r"^(iPhone|iPad)[0-9]+,[0-9]+$")
 # The settings' version: migrate() brings an older file up to it.
-VERSION = 2
+VERSION = 3
 
 
 @dataclass
@@ -40,6 +40,7 @@ class Config:
     workspace_limit_gb: int = 0  # 0 = no limit; above it the least recently built folders go
     engine_url: str = ENGINE_URL
     engine_branch: str = ENGINE_BRANCH
+    engine: str = "auto"  # the build engine: "auto" (the catalog's table per game, else the default engine), or an engine's id (engines.py)
     engine_policy: str = "weekly"
     build_for: str = ""  # whom the games are for: "" the paired iPhones, else a model ("iPhone15,4"); one without BC takes the no-bc fork (build_for.py)
     refresh_days: int = 7  # "weekly": a game is built again at most this often for shared changes
@@ -112,6 +113,12 @@ class Config:
         """Raises ValueError with the player's words for a setting out of range."""
         if self.engine_policy not in POLICIES:
             raise ValueError(t("config.bad_policy", value=self.engine_policy))
+        from . import engines
+        if not isinstance(self.engine, str):
+            raise ValueError(f"engine: not a build engine's id: {self.engine!r}")
+        self.engine = self.engine.strip() or engines.AUTO
+        if self.engine != engines.AUTO and self.engine not in engines.ENGINES:
+            raise ValueError(f'engine: unknown build engine "{self.engine}" ("auto", or one of: {", ".join(sorted(engines.ENGINES))})')
         for name, low, high in (
             ("min_free_gb", 0, 10000),
             ("workspace_limit_gb", 0, 100000),
@@ -225,6 +232,9 @@ def load(paths: Paths) -> Config:
 def migrate(config: Config, taken_over: bool = False) -> bool:
     """Brings settings of an older builder up to VERSION; whether it changed them.
 
+    3: the build engine setting (engine, engines.py) was added: an older
+    file gets "auto", which builds every game with the default engine, as
+    before.
     2: nothing is kept of another tool's. The first builders took over, at
     their first start, the settings NxNative Batch Builder had left on the
     Mac (TAKEN_OVER, their "imported" key): those settings go back to the
@@ -242,6 +252,8 @@ def migrate(config: Config, taken_over: bool = False) -> bool:
             setattr(config, name, getattr(defaults, name))
     else:
         config.setup_done = config.setup_done or bool(config.sources and config.games)
+    if not config.engine:
+        config.engine = "auto"
     config.version = VERSION
     return True
 

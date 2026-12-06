@@ -519,6 +519,7 @@ final class AppModel: ObservableObject {
         let damaged: [Game]
 
         var title: String {
+            damaged.count == 1 ? trf("force.buildThisGameAnyway", "Build %@ anyway?", "\(damaged[0].name)")
                                : trf("force.buildTheseGamesAnyway", "Build these %@ games anyway?", "\(damaged.count)")
         }
     }

@@ -75,7 +75,6 @@ class Result:
 
 
 def command(python: Path, script: Path, source: Path, work: Path, out: Path, keys: Path | None, language: str = "", keep_extracted: bool | None = None,
-            platform: str = "ios", aoc: Path | None = None, gpus: str | None = None) -> list[str]:
             platform: str = "ios", aoc: Path | None = None, gpus: str | None = None, allow_damaged: bool = False, extra_args: list[str] | None = None) -> list[str]:
     """nxnative's command line: the IPA (PLATFORM "ios", OUT an .ipa), or
     the game's Mac app ("mac-app", OUT an .app, macapps.py). KEEP_EXTRACTED
@@ -84,7 +83,9 @@ def command(python: Path, script: Path, source: Path, work: Path, out: Path, key
     AOC: the folder of a NUP's DLC images (Workspace.link_aoc), which
     nxnative builds in with --aoc-dir. GPUS: the GPUs of the IPA's
     pipeline archive ("g18p,g19p", pipelines.py), None for nxnative's
-    own."""
+    NUP's files as they are: only for a build the player forced after the
+    warnings (force.py), never by default. EXTRA_ARGS: the build engine's own
+    arguments (engines.build_extra_args), empty for nxnative."""
     args = [str(python), "-u", str(script), str(source)]
     if keys is not None:
         args += ["-k", str(keys)]
@@ -99,6 +100,8 @@ def command(python: Path, script: Path, source: Path, work: Path, out: Path, key
         args += ["--gpu", gpus]
     if allow_damaged:
         args.append("--allow-damaged")
+    if extra_args:
+        args += list(extra_args)
     return args
 
 

@@ -54,6 +54,18 @@ class CatalogTest(unittest.TestCase):
         jsonschema.Draft202012Validator.check_schema(schema)
         jsonschema.validate(load(CATALOG / "covers.json"), schema)
 
+    @unittest.skipIf(jsonschema is None, "jsonschema is not installed")
+    def test_engines_match_the_schema(self):
+        schema = load(CATALOG / "schema" / "engines.schema.json")
+        jsonschema.Draft202012Validator.check_schema(schema)
+        jsonschema.validate(load(CATALOG / "engines.json"), schema)
+
+    @unittest.skipIf(jsonschema is None, "jsonschema is not installed")
+    def test_profiles_match_the_schema(self):
+        schema = load(CATALOG / "schema" / "profiles.schema.json")
+        jsonschema.Draft202012Validator.check_schema(schema)
+        jsonschema.validate(load(CATALOG / "profiles.json"), schema)
+
     def test_covers_are_for_nxnative_games(self):
         games = {g["titleId"] for g in load(CATALOG / "nxnative.json")["games"]}
         ids = [c["titleId"] for c in load(CATALOG / "covers.json")["covers"]]
@@ -80,7 +92,8 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(path.stem, ids)
 
     def test_publish_guard_accepts_the_catalog(self):
-        for path in [*self.game_files(), CATALOG / "devices.json", CATALOG / "nxnative.json", CATALOG / "covers.json"]:
+        for path in [*self.game_files(), CATALOG / "devices.json", CATALOG / "nxnative.json", CATALOG / "covers.json",
+                     CATALOG / "engines.json", CATALOG / "profiles.json"]:
             with self.subTest(path=path.name):
                 guard.check_file(path, "catalog")
 
