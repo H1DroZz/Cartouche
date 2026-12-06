@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engines.schema.json",
+  "title": "The build engine of each game",
+  "description": "Which build engine builds each game: the Builder's registry (cartouche_builder/engines.py) resolves a game's engine id here, with the file's default for a game with no entry. Engine ids name entries of that registry; their repositories stay there, never in this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "default", "games"],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "default": {
+      "$ref": "#/$defs/engineId"
+    },
+    "games": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      },
+      "uniqueItemProperties": ["titleId"]
+    }
+  },
+  "$defs": {
+    "titleId": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{16}$"
+    },
+    "engineId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+      "description": "An id of the Builder's engine registry (cartouche_builder/engines.py's ENGINES), such as \"nxnative\" or \"kid-with-sword\"."
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titleId", "engine"],
+      "properties": {
+        "titleId": {
+          "$ref": "#/$defs/titleId"
+        },
+        "engine": {
+          "$ref": "#/$defs/engineId"
+        }
+      }
+    }
+  }
+}

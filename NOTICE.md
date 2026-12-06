@@ -55,6 +55,8 @@ The crates and npm packages they bring are listed in [`installer/src-tauri/Cargo
 | Component | What it does | Licence |
 | --- | --- | --- |
 | [nxnative](https://github.com/seedds/nxnative) | Runs the games natively; its own third-party components are listed in its `dm/third_party/README.md` | MIT |
+| [kid-with-sword-remake](https://github.com/cheemu21/kid-with-sword-remake), branch `L` (a fork of nxnative) | The "Kid with Sword" engine: builds the games of its `catalog/engines.json` entry, on iOS only | MIT, Copyright (c) 2026 seedds |
+| [NX2Apple](https://github.com/LNPANDY/NX2Apple) | The code and concepts the Builder's multi-engine support (per-engine checkouts, work dir and output suffixes, iOS-only engines) is adapted from | MIT, Copyright (c) 2026 seedds, Copyright (c) 2026 jhaizhou, Copyright (c) 2026 LNPANDY and NX2Apple contributors |
 
 ## Build tools
 

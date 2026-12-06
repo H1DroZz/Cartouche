@@ -342,6 +342,15 @@ struct BuildSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            Section {
+                EnginePickerView()
+            } header: {
+                Text(tr("settings.buildEngine", "Build engine"))
+            } footer: {
+                Text(tr("settings.engineAutomaticIs", "Automatic: each game is built with the engine the catalog names for it, nxnative for the others."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Section(tr("common.atNight", "At night")) {
                 Toggle(tr("settings.buildWhatIsDueEvery", "Build what is due every night"), isOn: setting(model, \.schedule, false))
                 DatePicker(tr("common.at", "At"), selection: Binding(get: { nightlyDate }, set: { date in

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "default": "nxnative",
+  "games": [
+    {
+      "titleId": "0400486024DEC000",
+      "engine": "kid-with-sword"
+    }
+  ]
+}

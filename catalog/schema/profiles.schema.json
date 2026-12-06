@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profiles.schema.json",
+  "title": "Cartouche's performance profiles",
+  "description": "Which performance profile builds each game, read by the builder (cartouche_builder/profiles.py) and checked by catalog/tools/profiles_catalog.py. A profile is an overlay of nxnative's own game profiles: catalog/profiles/<id>/<title ID>/game.tsv, handed to nxnative's build through DM_GAMES_DIR with DM_GAMES_FIRST=1, which gives it priority over nxnative's dm/games. The default, \"nxnative\", is no overlay at all: the game is built from nxnative's own profile. Profile structure only: never where to get a game.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "default", "profiles", "games"],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "default": {
+      "type": "string",
+      "description": "The profile of a game with no entry: \"nxnative\" for no overlay, or a listed profile id."
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/profile"
+      }
+    },
+    "games": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/game"
+      }
+    }
+  },
+  "$defs": {
+    "titleId": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{16}$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+          "description": "The profile's folder under catalog/profiles/."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "The name the app's picker shows."
+        }
+      }
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titleId", "profile"],
+      "properties": {
+        "titleId": {
+          "$ref": "#/$defs/titleId"
+        },
+        "profile": {
+          "type": "string",
+          "description": "A listed profile id, or \"nxnative\" for no overlay. catalog/tools/profiles_catalog.py refuses one the register does not list."
+        }
+      }
+    }
+  }
+}

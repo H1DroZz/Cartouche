@@ -1,0 +1,59 @@
+# Example of a performance overlay: the profile of 010040801A4C8000 here
+# replaces nxnative's own dm/games/010040801A4C8000/game.tsv for the build
+# (DM_GAMES_DIR + DM_GAMES_FIRST=1: the first folder that has the game's
+# game.tsv wins, whole — keys are not merged), so it is complete: identity,
+# versions, files, memory, graphics and shader split as nxnative registered
+# them, with the performance keys changed and commented.
+# Format: see dm/games/README.md in nxnative's checkout.
+
+# ---- Identity ----
+title_id	010040801A4C8000
+program_id	010040801A4C8000
+
+# ---- App ----
+name	Blasphemous 2
+ipa	Blasphemous2.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+# The builds the profile registers: an overlay that does not name the build
+# the player's files hold is refused at the shader split ("the split shader
+# tables differ from game profile ..."), so these rows are nxnative's own.
+build	v524288	1.0.8	main=040ad650120b583a3dbfe70750c58b4b	subsdk0=368f01d5cb42f06cd125dc739d036719	sdk=8618895246b420329b77746b960a66ab
+package	v524288
+shader_versions	v524288
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.bundle:.dat:.json:.png:.ress:.metallib
+
+# ---- Memory ----
+# Performance: the pools the game's heap draws from. NPDM system resource,
+# the virtual-address reserve, the alias region the hardware pool maps into,
+# the stack, and the Switch hardware pool with its StandardAllocator cap: the
+# values nxnative measured for this game, kept as they were.
+sys_resource	0x1000000
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+stdalloc_cap	0x40000000
+
+# ---- Graphics ----
+depth_mode	zero
+
+# ---- Performance: the frame rate ----
+# fps_target: the host writes 1000 / fps_target into the engine frame limit it
+# finds in the game's build (nxnative's dm/host/hle_fpslock.c), and caps the
+# presents at the same rate; DM_FPS_TARGET overrides it at run time, 0 leaves
+# the game's own limit. 60 here where nxnative's own profile leaves the game's
+# limit (no fps_target row).
+fps_target	60
+# present_interval: how presents follow the display tick ("display"), as
+# nxnative registered it.
+present_interval	display
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Blasphemous 2 shaders
