@@ -116,6 +116,57 @@ jobs:
         working-directory: builder
         run: python3 -m unittest discover -s tests -t tests -v
 
+  # The full Apple toolchain inside the Darling prefix, downloaded with the
+  # Apple ID Actions secrets (APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD; the
+  # job never prints them). Xcode 27.2 is the one nxnative's shader lock
+  # wants: the prefix's Metal compiler is the blocking canary. The .xip is
+  # mounted with hdiutil inside Darling (Linux has no hdiutil of its own).
+  darling-xcode:
+    name: Darling + Xcode 27.2 (Linux build host, full toolchain)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The pinned nxnative, for the shader lock
+        run: |
+          commit="$(tr -d '[:space:]' < catalog/nxnative.commit)"
+          git init -q build/nxnative
+          git -C build/nxnative remote add origin https://github.com/seedds/nxnative.git
+          git -C build/nxnative fetch -q --depth 1 origin "$commit"
+          git -C build/nxnative checkout -q FETCH_HEAD
+      - name: Install the pinned Darling
+        run: bash builder/tools/install_darling.sh --version v0.1.20260608
+      - name: Download Xcode 27.2 .xip with the Apple ID secret
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          gem install --user-install xcodeinstall -v 2.8.1
+          export PATH="$HOME/.gem/ruby/3.3.0/bin:$PATH"
+          xcodeinstall download --only-xcode --xcode-version 27.2
+          xip="$(find . -maxdepth 2 -name 'Xcode_27.2*.xip' | head -1)"
+          test -n "$xip" || { echo "no Xcode_27.2 xip downloaded"; exit 1; }
+          echo "downloaded: $xip ($(du -h "$xip" | cut -f1))"
+          echo "XIP=$PWD/$xip" >> "$GITHUB_ENV"
+      - name: Mount the .xip in Darling, install Xcode into the prefix
+        run: |
+          darling shell hdiutil attach "/Volumes/SystemRoot$XIP" -mountpoint /Volumes/Xcode
+          darling shell cp -R /Volumes/Xcode/Xcode.app /Applications/
+          darling shell hdiutil detach /Volumes/Xcode
+          darling shell xcode-select --switch /Applications/Xcode.app
+      - name: Canary — the Metal compiler of Xcode 27.2 in the prefix
+        run: |
+          darling shell xcode-select -p
+          darling shell xcrun -sdk iphoneos metal --version | tee /dev/stderr | grep -q "27.2"
+      - name: iOS platform + Metal toolchain (xcodebuild may segfault under Darling, #488 — warned explicitly, never silently)
+        run: |
+          darling shell xcodebuild -downloadPlatform iOS \
+            || echo "WARN: xcodebuild -downloadPlatform iOS failed under Darling (known darlinghq/darling#488); install the iOS SDK another way"
+          darling shell xcodebuild -downloadComponent MetalToolchain \
+            || echo "WARN: MetalToolchain component failed under Darling; the metal canary above is the blocking check"
+
   # How much of the Python code the tests run, in the run's summary:
   # measured, with no threshold (.github/coverage/README.md). The tests
   # themselves pass or fail in the jobs above.

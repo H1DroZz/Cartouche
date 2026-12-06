@@ -53,10 +53,10 @@ Nothing below fails silently: each is an explicit error with its message, or a d
 
 ## Going further: a real IPA build from Linux
 
-The smoke job proves the host; a real IPA needs the iOS SDK and the Metal toolchain, which only a full Xcode brings (the Command Line Tools do not have them). Two documented routes, neither done in CI today:
+The smoke job proves the host; a real IPA needs the iOS SDK and the Metal toolchain, which only a full Xcode brings (the Command Line Tools do not have them). Two documented routes:
 
-1. Xcode from Apple (`.xip`, ~12 Go, Apple ID + EULA) placed in the prefix's `/Applications` and selected with `xcode-select --switch` inside `darling shell`, with the Apple ID as a CI secret of an environment only main's runs reach — a legal and secret-management decision that belongs to the owner, not to a workflow.
-2. A privately hosted, versioned toolchain (iOS SDK + `MetalToolchain` component) installed in the prefix with `installer -pkg` — same decision to make about licensing.
+1. **CI job `darling-xcode`** (ubuntu-24.04): downloads the Xcode 27.2 `.xip` with `xcodeinstall download` using the `APPLE_ID` + `APPLE_APP_SPECIFIC_PASSWORD` Actions secrets (never printed, `persist-credentials: false`), mounts it with `hdiutil` inside `darling shell`, installs `Xcode.app` into the prefix's `/Applications`, `xcode-select --switch`, then the blocking canary: `xcrun -sdk iphoneos metal --version` must answer 27.2. Set the two secrets on the repo (Settings → Secrets and variables → Actions); the app-specific password comes from appleid.apple.com → App-Specific Passwords. Risk: Apple may flag automated Apple-ID use; never commit the `.xip` or the secrets anywhere.
+2. A privately hosted, versioned toolchain (iOS SDK + `MetalToolchain` component) installed in the prefix with `installer -pkg` — same licensing decision to make.
 
 Until one of those is decided, `CARTOUCHE_BUILD_HOST=darling` on Linux covers the native canaries (extraction, shader translation, packing, `ldid` signing) and fails explicitly at the Metal step.
 
