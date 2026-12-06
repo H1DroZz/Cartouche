@@ -40,14 +40,15 @@ fail() { printf 'FAIL %s: %s\n' "$1" "${2:-}"; FAILURES=$((FAILURES + 1)); }
 # canary <label> <command...>: OK if the command exits 0.
 canary() {
     local label="$1"; shift
-    if "$@" >/dev/null 2>&1; then ok "$label"; else fail "$label" "exit $?"; fi
+    # timeout: on some kernels `darling shell` hangs on exit (dserver -111 noise); output is what counts
+    if timeout 120 "$@" >/dev/null 2>&1; then ok "$label"; else fail "$label" "exit $?"; fi
 }
 
 # canary_eq <label> <expected> <command...>: OK if stdout equals expected.
 canary_eq() {
     local label="$1" expected="$2"; shift 2
     local out
-    if out="$("$@" 2>/dev/null)" && [ "$out" = "$expected" ]; then
+    if out="$(timeout 120 "$@" 2>/dev/null)" && [ "$out" = "$expected" ]; then
         ok "$label"
     else
         fail "$label" "expected '$expected', got '${out:-<none>}'"

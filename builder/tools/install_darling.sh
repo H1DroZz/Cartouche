@@ -2,8 +2,10 @@
 # Install a pinned Darling host on Linux (CI container or Arch/CachyOS dev box).
 #
 # Ubuntu/Debian: downloads debs_<ver>.zip from the pinned GitHub release and
-# installs it with dpkg. Arch/derivatives: falls back to the AUR darling-git
-# package with a clear message (source build is heavy).
+# installs it with dpkg. Arch/derivatives: installs the prebuilt AUR darling-bin
+# at the pinned version (darling-git source build as fallback), and the prebuilt
+# ldid linux x86_64 binary from the pinned Procursus release (the AUR ldid source
+# build fails against OpenSSL 4).
 #
 # This script NEVER downloads Xcode or the Command Line Tools: the CI smoke
 # job runs without any Apple toolchain (user decision, see recon §3). Signing
@@ -88,14 +90,13 @@ install_deb() {
 }
 
 install_aur() {
-    log "Arch/derivative detected: installing darling-git from the AUR (source build, heavy)."
-    log "If no AUR helper is present: git clone https://aur.archlinux.org/darling-git.git && cd darling-git && makepkg -si"
+    log "Arch/derivative detected: installing the prebuilt darling-bin (pinned $VERSION) from the AUR."
     if command -v yay >/dev/null 2>&1; then
-        run yay -S --noconfirm darling-git
+        run yay -S --noconfirm darling-bin || run yay -S --noconfirm darling-git
     elif command -v paru >/dev/null 2>&1; then
-        run paru -S --noconfirm darling-git
+        run paru -S --noconfirm darling-bin || run paru -S --noconfirm darling-git
     else
-        die "no AUR helper (yay/paru) found; install darling-git manually: https://aur.archlinux.org/packages/darling-git"
+        die "no AUR helper (yay/paru) found; install darling-bin manually: https://aur.archlinux.org/packages/darling-bin"
     fi
 }
 
@@ -113,9 +114,46 @@ ensure_tool() {
     esac
 }
 
+install_ldid() {
+    # The native Linux ad-hoc signer. Debian/Ubuntu ship ldid in universe; on
+    # Arch the AUR source build fails against OpenSSL 4, so use the prebuilt
+    # binary of the pinned Procursus release.
+    local url="https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64"
+    if command -v ldid >/dev/null 2>&1; then
+        log "ldid already present: $(command -v ldid)"
+        return 0
+    fi
+    case "$(detect_pkg)" in
+        debian) run $(sudo_prefix) apt-get install -y ldid ;;
+        arch)
+            local dir="$HOME/.local/bin"
+            log "Arch: installing the prebuilt ldid from $url"
+            if [ "$DRY_RUN" -eq 1 ]; then
+                printf '[install_darling] DRY-RUN: curl -fL -o %s/ldid %s && chmod +x %s/ldid\n' "$dir" "$url" "$dir"
+                return 0
+            fi
+            mkdir -p "$dir"
+            curl -fL -o "$dir/ldid" "$url"
+            chmod +x "$dir/ldid"
+            ;;
+        *) die "cannot install ldid: unsupported package manager" ;;
+    esac
+}
+
 darling_version_ok() {
     command -v darling >/dev/null 2>&1 || return 1
     [ "$DRY_RUN" -eq 1 ] && return 0
+    # darling-bin/darling-git report the package version, not `darling --version` (which prints "HEAD @ …").
+    if command -v pacman >/dev/null 2>&1; then
+        # one package per query: pacman exits 1 on a missing one and pipefail would poison the pipe
+        pacman -Q darling-bin 2>/dev/null | grep -q "${VERSION#v}" && return 0
+        pacman -Q darling-git 2>/dev/null | grep -q "$VERSION" && return 0
+        return 1
+    fi
+    if command -v dpkg >/dev/null 2>&1; then
+        dpkg -l darling 2>/dev/null | grep -q "$VERSION"
+        return
+    fi
     darling --version 2>/dev/null | grep -q "$VERSION"
 }
 
@@ -132,12 +170,21 @@ else
     esac
 fi
 
-# Initialize the prefix (first `darling shell` builds ~/.darling's root).
-run darling shell sw_vers
+# Darling's binary must be setuid root: it creates the mount/PID namespaces
+# the prefix needs (doctor's check.darling fails otherwise).
+if [ "$DRY_RUN" -eq 0 ] && [ -f /usr/bin/darling ] && [ ! -u /usr/bin/darling ]; then
+    log "setting setuid on /usr/bin/darling (mandatory for namespaces)"
+    $(sudo_prefix) chmod u+s /usr/bin/darling
+fi
+# Initialize the prefix (first `darling shell` builds ~/.darling's root; the
+# timeout guards against the dserver -111 shutdown hang on some kernels).
+run timeout 120 darling shell sw_vers
 
 # Host tools used by the CI smoke job: ldid signs ad-hoc natively on Linux,
 # zstd packs. Never Xcode/CLT here (see header comment).
-ensure_tool ldid ldid ldid
+# Note: `darling shell` may print dserver_rpc_interrupt_enter -111 noise on
+# exit on some kernels; the command's output and exit code are what count.
+install_ldid
 ensure_tool zstd zstd zstd
 
 log "done. Verify with: builder/tools/darling_smoke.sh"
