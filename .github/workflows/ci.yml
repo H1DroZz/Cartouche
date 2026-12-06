@@ -85,6 +85,37 @@ jobs:
         working-directory: builder
         run: python3 -m unittest discover -s tests -t tests -v
 
+  # A pinned Darling on a Linux runner runs the macOS tools of a build, with
+  # no Xcode and no Apple ID (a decision): the install script runs twice to
+  # prove it idempotent, the canaries of darling_smoke.sh run against the
+  # pinned nxnative's own binaries, and the builder's whole test suite then
+  # proves the native Linux path stays green with the host installed. A
+  # failed canary fails the job with its message, never silently.
+  darling-smoke:
+    name: Darling smoke (Linux build host)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The pinned nxnative, for the canaries' binaries
+        run: |
+          commit="$(tr -d '[:space:]' < catalog/nxnative.commit)"
+          git init -q build/nxnative
+          git -C build/nxnative remote add origin https://github.com/seedds/nxnative.git
+          git -C build/nxnative fetch -q --depth 1 origin "$commit"
+          git -C build/nxnative checkout -q FETCH_HEAD
+      - name: Install the pinned Darling, twice (idempotent)
+        run: |
+          bash builder/tools/install_darling.sh --version v0.1.20260608
+          bash builder/tools/install_darling.sh --version v0.1.20260608
+      - name: The Darling canaries
+        run: bash builder/tools/darling_smoke.sh --engine-root build/nxnative
+      - name: The builder's tests, with the host installed
+        working-directory: builder
+        run: python3 -m unittest discover -s tests -t tests -v
+
   # How much of the Python code the tests run, in the run's summary:
   # measured, with no threshold (.github/coverage/README.md). The tests
   # themselves pass or fail in the jobs above.

@@ -5551,6 +5551,36 @@
         }
       }
     },
+    "host.darling_metal" : {
+      "comment" : "A Darling host whose prefix has no Metal toolchain cannot build an IPA (host.py)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Darling-Präfix hat keinen Metal-Compiler, und nxnative kompiliert die Shader nur mit dem von Xcode {wanted}: Auf diesem Host kann kein IPA gebaut werden. {docs}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the Darling prefix has no Metal compiler, and nxnative builds the shaders only with Xcode {wanted}'s: no IPA can be built on this host. {docs}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el prefijo de Darling no tiene compilador Metal, y nxnative compila los shaders solo con el de Xcode {wanted}: no se puede construir ningún IPA en este host. {docs}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le préfixe Darling n'a pas de compilateur Metal, et nxnative ne compile les shaders qu'avec celui de Xcode {wanted} : aucun IPA ne peut être construit sur cet hôte. {docs}"
+          }
+        }
+      }
+    },
     "identify.cut_short" : {
       "comment" : "What a file holds (identify.py)",
       "extractionState" : "manual",
