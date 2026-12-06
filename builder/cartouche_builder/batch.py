@@ -319,6 +319,9 @@ class Runner:
         self._turns = threading.Condition()
         self._ready = False
         self._started = False
+        # The games whose build was forced ("Compiler quand même"), one-shot:
+        # consumed by the one build attempt each (force.py), success or not.
+        self.forced = {f.upper() for f in force or set()}
         # The queue's games asked for of this batch: its process's (queue.add).
         self._batch = os.getpid()
 
@@ -459,6 +462,9 @@ class Runner:
         with self._turns:
             have = {e.title_id for e in self._pending} | self._building
         wanted = [a for a in asked if a.title_id not in have]
+        # Asked for with --force: the flag is one-shot, consumed by this
+        # batch's one build attempt of the game (force.py).
+        self.forced |= {a.title_id for a in wanted if a.force}
         if not wanted:
             return
         try:
@@ -530,6 +536,34 @@ class Runner:
         dump: Path | None = None
         work: Path | None = None
         result: builds.Result | None = None
+        # Forced ("Compiler quand même"), one-shot: --allow-damaged goes to
+        # nxnative only when the plan found the game's NUP damaged, and the
+        # flag is consumed by this one build attempt, success or not.
+        was_forced = title_id in self.forced
+        # The build engine (engines.py) and performance profile (profiles.py)
+        # the plan resolved for the game: nxnative's own unless the tables say.
+        engine_id = entry.engine
+        root = engines.upstream_dir(ctx.paths, engine_id)
+        script = root / "scripts" / "build_ipa_from_nsp.py"
+        if not script.is_file():
+            self.log(f'engine "{engine_id}" is not checked out at {root}; building {game.display_name} with nxnative', title_id)
+            engine_id = engines.DEFAULT_ENGINE_ID
+            root = ctx.engine.root
+            script = ctx.engine.build_script
+        try:
+            script_text = script.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            script_text = ""
+        # Forced ("Compiler quand même"), one-shot: --allow-damaged goes to the
+        # engine only when the plan found the game's NUP damaged, and the flag
+        # is consumed by this one build attempt, success or not.
+        allow_damaged = was_forced and bool(entry.warnings) and ("'--allow-damaged'" in script_text or '"--allow-damaged"' in script_text)
+        for warning in entry.warnings:
+            self.log(force.line_of(warning), title_id)
+        if allow_damaged:
+            self.log(force.flag_line(game.display_name), title_id)
+        profile_id = entry.build_profile
+        env = profile_catalog.build_env(profile_id, toolchain.environment(ctx.paths))
         writing = workspace.root  # where it writes now, for a full disk's words
         try:
             unpacked = game.size / 2**30 if game.kind == "zip" else 0
@@ -598,8 +632,10 @@ class Runner:
                     # next, is made of them (macapps.py).
                     keep_extracted = (ctx.config.keep_extracted or entry.mac) if ctx.engine.supports("--keep-extracted") else None
                     archive[:] = [self._gpus(ctx, title_id, identity, log_path), pipelines.Watch()]
-                    args = builds.command(self.python, ctx.engine.build_script, source, work, out, keys, ctx.config.game_language, keep_extracted,
                                           aoc=self._aoc(title_id, aoc), gpus=archive[0].option)
+                    args = builds.command(self.python, script, source, work, out, keys, ctx.config.game_language, keep_extracted,
+                                          aoc=self._aoc(title_id, aoc), gpus=archive[0].option, allow_damaged=allow_damaged,
+                                          extra_args=engines.build_extra_args(engine_id))
                     return builds.run(
                         args,
                         ctx.engine.root,
@@ -686,12 +722,16 @@ class Runner:
                 # Its Mac app, from the same files and commit as its IPA: a
                 # failure of its own, which leaves the IPA as it is.
                 self._mac_app(entry, source, work, keys, log_path, stop, print_, identity, aoc)
+                self._mac_app(entry, source, work, keys, log_path, stop, print_, identity, aoc, allow_damaged=allow_damaged, engine_id=engine_id, env=env)
         except BaseException as error:
             # What kept the game from building: its IPA's, or its Mac app's
             # when the batch builds it alone (its sources unpacked, no room).
             if not self._failure(entry, error, stop, result, began, commit, print_, identity, log_path, writing, mac=entry.mac_only):
                 raise
         finally:
+            if was_forced:
+                # One-shot: the force asked for was consumed by this attempt.
+                self.forced.discard(title_id)
             if split is not None and split.state != "ended":
                 # Built from the older commit, its Mac app too: the others build
                 # from the commit they started from.
@@ -825,6 +865,7 @@ class Runner:
 
     def _mac_app(self, entry: Entry, source: Path, work: Path, keys: Path | None, log_path: Path, stop: "_Stop", print_: str, identity: str,
                  aoc: Path | None = None) -> None:
+                 aoc: Path | None = None, allow_damaged: bool = False, engine_id: str = "nxnative", env: dict | None = None) -> None:
         """Builds the game's app for this Mac (nxnative's --platform mac-app),
         from the same files and the same nxnative commit as its IPA, and keeps
         it in the games folder, beside the IPA: as it is, or in one file on a
@@ -855,8 +896,13 @@ class Runner:
             # The app's files are clones of the extracted ones: nxnative keeps
             # them whatever it is asked.
             keep_extracted = True if ctx.engine.supports("--keep-extracted") else None
-            args = builds.command(self.python, ctx.engine.build_script, source, work, out, keys, ctx.config.game_language, keep_extracted, platform="mac-app",
                                   aoc=self._aoc(title_id, aoc))
+            root = engines.upstream_dir(ctx.paths, engine_id)
+            script = root / "scripts" / "build_ipa_from_nsp.py"
+            if not script.is_file():
+                root, script = ctx.engine.root, ctx.engine.build_script
+            args = builds.command(self.python, script, source, work, out, keys, ctx.config.game_language, keep_extracted, platform="mac-app",
+                                  aoc=self._aoc(title_id, aoc), allow_damaged=allow_damaged, extra_args=engines.build_extra_args(engine_id))
 
             def nxnative() -> builds.Result:
                 return builds.run(

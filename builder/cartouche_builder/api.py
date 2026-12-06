@@ -127,6 +127,8 @@ def main(argv: list[str]) -> int:
     mod_parser = commands.add_parser("prepare-mod")
     mod_parser.add_argument("folder", type=Path)
     mod_parser.add_argument("--build")
+    warnings_parser = commands.add_parser("nup-warnings")
+    warnings_parser.add_argument("title_id")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exit_:
@@ -152,6 +154,7 @@ def main(argv: list[str]) -> int:
             "bundle-romfs": lambda: bundle_romfs(ctx, args.ipa, args.romfs),
             "queue": lambda: queue(ctx, args.action, getattr(args, "title_ids", []), getattr(args, "force", False)),
             "prepare-mod": lambda: prepare_mod(ctx, args.folder, args.build),
+            "nup-warnings": lambda: nup_warnings(ctx, args.title_id),
         }[args.command]
         return _answer({"api": API_VERSION, **handler()})
     except BadRequest as error:
@@ -874,6 +877,36 @@ def queue(ctx: batch.Context, action: str | None, title_ids: list[str], force: b
     answer["queue"] = queues.read(ctx.paths)
     answer["running"] = bool(queues.running(ctx.paths))
     return answer
+
+
+def nup_warnings(ctx: batch.Context, title_id: str) -> dict:
+    """The integrity warnings of TITLE_ID's NUP, as the app's "Build anyway"
+    sheet lists them before a forced build (force.py): its check's state, how
+    many files it holds and how many are damaged, the warnings themselves, its
+    log and its key. Empty warnings for a game of another kind, or a NUP found
+    sound, or not checked yet."""
+    tid = title_id.upper()
+    if not titles.is_title_id(tid):
+        raise BadRequest(t("cli.bad_ids", ids=title_id))
+    sources = ctx.config.path("sources")
+    games = libraries.discover(sources, {}, keys=ctx.config.path("keys")).games if sources else []
+    game = next((g for g in games if g.title_id == tid), None)
+    if game is None:
+        raise BadRequest(t("api.no_source"))
+    head = ctx.engine.head() or ""
+    shown = checks.states(ctx.paths, ctx.engine.root, [game], head).get(tid, {})
+    return {
+        "title_id": tid,
+        "kind": game.kind,
+        "state": shown.get("state", ""),
+        "files": shown.get("files", 0),
+        "damaged": shown.get("damaged", 0),
+        "warnings": shown.get("warnings", []),
+        "log": shown.get("log", ""),
+        "key": shown.get("key", ""),
+        "at": shown.get("at", ""),
+        "commit": shown.get("commit", ""),
+    }
 
 
 def mount(ctx: batch.Context) -> dict:

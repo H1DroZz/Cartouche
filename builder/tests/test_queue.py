@@ -11,12 +11,13 @@ import time
 from pathlib import Path
 from unittest import mock
 
-from cartouche_builder import api, batch, cli, config as configs
+from cartouche_builder import api, batch, checks, cli, config as configs, force
 from cartouche_builder import queue as queues
 from cartouche_builder import status as statuses
+from cartouche_builder.i18n import t
 from cartouche_builder.paths import Paths
 
-from support import HOLLOW, MKW, ODYSSEY, Home, make_dump, make_engine_remote, make_zip_dump
+from support import HOLLOW, MKW, ODYSSEY, POKOPIA, Home, commit, make_dump, make_engine_remote, make_nup, make_zip_dump
 
 NAMES = {MKW: "Mario Kart World", ODYSSEY: "Super Mario Odyssey", HOLLOW: "Hollow Knight"}
 PYTHON = Path(sys.executable)
@@ -230,6 +231,31 @@ class Queue(Home):
         self.assertEqual(code, 0)
         self.assertIn("the game is added to it", out.getvalue())
         self.assertEqual([(g["title_id"], g["force"]) for g in queues.read(self.paths)["games"]], [(ODYSSEY, True)])
+
+    def test_a_damaged_nup_asked_for_with_force_is_built_once(self):
+        nup = make_nup(self.sources / "Pokopia" / f"Pokopia [{POKOPIA}].nup", [(POKOPIA, 0)])
+        commit(self.remote, "Pokopia's profile", {f"dm/games/{POKOPIA}/game.tsv": f"# Pokopia\ntitle_id\t{POKOPIA}\nname\tPokopia\n"})
+        head = (batch.context().engine.head() or "")[:12]
+        configs.write_json(self.paths.root / "checks.json", {
+            "version": 1,
+            "files": {str(nup): {**checks.stamp(nup), "result": "damaged", "files": 3, "damaged": 2, "at": "", "commit": head[:12], "time": time.time()}},
+            "now": None,
+        }, mode=0o644)
+        self.hold(MKW)
+        thread = self.start(only={MKW})
+        self.wait_for(lambda: self.building(MKW))
+        self.assertTrue(queues.add(self.paths, [POKOPIA], force=True))
+        self.release()
+        thread.join(60)
+        self.assertEqual(self.built(), [MKW, POKOPIA])
+        # Its warnings were logged with the forced build (force.py).
+        self.assertTrue(any(t(force.KEY_FILES, damaged=2, files=3) in line for line in self.status()["lines"]), self.status()["lines"])
+        self.assertFalse(self.paths.queue.exists())
+        # The flag was consumed by that one build: the next batch leaves the
+        # damaged NUP out.
+        plan, summary = self.run_due(only={POKOPIA})
+        self.assertNotIn(POKOPIA, [e.title_id for e in plan.to_build])
+        self.assertEqual(summary.built, [])
 
     def test_build_in_terminal_waits_for_the_lock_and_stops_when_asked(self):
         # What the app starts waits for its own look at nxnative to end; a

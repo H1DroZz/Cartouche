@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import fallback
+from . import fallback, force as forces
 from . import ipa as ipas
 from . import build_for, handmade, macapps
 from .config import Config
@@ -83,6 +83,9 @@ class Entry:
     # What nxnative's own commands built beside its files (handmade.py), and
     # of it what goes to the games folder (its due).
     handmade: handmade.Handmade = field(default_factory=handmade.Handmade)
+    # Integrity warnings of a forced build (its NUP found damaged, checks.py),
+    # non-blocking: listed in the details, the batch's log and the report.
+    warnings: list[dict] = field(default_factory=list)
 
     @property
     def title_id(self) -> str:
@@ -183,6 +186,12 @@ def plan(
         if game.title_id in force:
             reasons.append("forced")
             details.append(t("plan.forced"))
+            if game.title_id in damaged:
+                # Built anyway, once: its warnings are not blocking, and are
+                # listed in the details, the batch's log and the report.
+                entry.warnings = forces.warnings_of(damaged[game.title_id])
+                if entry.warnings:
+                    details.append(forces.text_of(entry.warnings))
         if build is None:
             reasons.append("new")
             details.append(t("plan.new"))

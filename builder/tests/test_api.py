@@ -347,3 +347,11 @@ class Api(Home):
         self.assertEqual(api.commit_url("https://github.com/seedds/nxnative.git"), "https://github.com/seedds/nxnative/commit/{sha}")
         self.assertEqual(api.commit_url("git@github.com:seedds/nxnative.git"), "https://github.com/seedds/nxnative/commit/{sha}")
         self.assertEqual(api.commit_url("/tmp/remote"), "")
+
+    def test_nup_warnings_of_a_game_that_is_not_a_nup(self):
+        # A dump has no NUP to check: no warnings (force.py); the sheet of a
+        # damaged NUP asks this endpoint for its list (test_force.py).
+        code, data = self.call("nup-warnings", MKW)
+        self.assertEqual((code, data["title_id"], data["kind"], data["warnings"]), (0, MKW, "dump", []))
+        code, data = self.call("nup-warnings", "nope")
+        self.assertEqual((code, data["error"]["kind"]), (2, "bad_request"))

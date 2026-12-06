@@ -346,6 +346,14 @@ public final class Engine: @unchecked Sendable {
         try await api(QueueAnswer.self, ["queue", "remove"] + games, timeout: 120)
     }
 
+    /// The warnings of TITLE_ID's NUP check (`api nup-warnings`), as the
+    /// "Build anyway" sheet of a damaged NUP lists them before a forced
+    /// build packs its damaged files as they are (--allow-damaged, one-shot:
+    /// force.py).
+    public func nupWarnings(_ titleID: String) async throws -> NupWarnings {
+        try await api(NupWarnings.self, ["nup-warnings", titleID], timeout: 60)
+    }
+
     /// Installs on this Mac the game's app the games folder keeps in one
     /// file (a NAS's), or makes this Mac's copy of it again of the newest
     /// build; LINE hears how far it is. Blocked while the game runs from

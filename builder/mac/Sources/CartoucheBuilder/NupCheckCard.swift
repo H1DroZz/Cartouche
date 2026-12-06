@@ -54,6 +54,15 @@ struct NupCheckCard: View {
                         Fact("nxnative", String(commit.prefix(12)), link: model.library?.engine?.page(of: commit))
                     }
                 }
+                if !check.warnings.isEmpty {
+                    Divider()
+                    ForEach(check.warnings) { warning in
+                        Label(warning.text, systemImage: "exclamationmark.triangle.fill")
+                            .font(.callout)
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 // Side by side, or one under the other in a narrow sheet,
                 // never cut.
                 ViewThatFits(in: .horizontal) {
@@ -77,6 +86,12 @@ struct NupCheckCard: View {
         }
         if check.state == .damaged, let source = game.source, !source.isEmpty {
             Button(tr("common.showInTheFinder", "Show in the Finder")) { model.reveal(source) }
+                .fixedSize()
+        }
+        if check.state == .damaged {
+            // « Compiler quand même »: asks first, the warnings listed
+            // (AppModel.askToBuildAnyway, api nup-warnings).
+            Button(tr("force.buildAnyway2", "Build anyway…")) { model.askToBuildAnyway([game.titleID]) }
                 .fixedSize()
         }
     }

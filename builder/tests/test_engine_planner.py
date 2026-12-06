@@ -123,9 +123,9 @@ class PlanHome(Home):
         # The games folder keeps the Mac apps, as they are on this Mac's disk.
         self.place = macapps.Place(library=self.games, packed=False, installs=self.mac_apps)
 
-    def make_plan(self, force=None, now=None, toolchain=""):
+    def make_plan(self, force=None, now=None, toolchain="", damaged=None):
         found = library.discover(self.sources, NAMES)
-        entries = plan(found.games, self.engine, self.engine.head(), self.engine.profiles(), self.store, self.config, self.games, toolchain, force, now, mac=self.place).entries
+        entries = plan(found.games, self.engine, self.engine.head(), self.engine.profiles(), self.store, self.config, self.games, toolchain, force, now, mac=self.place, damaged=damaged).entries
         return {e.title_id: e for e in entries}
 
     def built_now(self, title_id, days_ago=0.0, commit_sha=None, toolchain=""):
@@ -246,6 +246,23 @@ class Planning(PlanHome):
         self.assertEqual(entries["0100A0000E2F0000"].reasons, ["no_profile"])
         self.config.unprofiled = True
         self.assertEqual(self.make_plan()["0100A0000E2F0000"].reasons, ["new"])
+
+    def test_a_damaged_nup_is_left_out_until_forced(self):
+        damaged = {MKW: {"result": "damaged", "files": 214, "damaged": 3}}
+        entry = self.make_plan(damaged=damaged)[MKW]
+        self.assertEqual((entry.build, entry.reasons, entry.warnings), (False, ["damaged"], []))
+        # Forced: built, reason "forced", its warnings in the details, not blocking.
+        entry = self.make_plan(force={MKW}, damaged=damaged)[MKW]
+        self.assertTrue(entry.build)
+        self.assertEqual(entry.reasons, ["forced", "new"])
+        self.assertEqual(entry.warnings, [{"kind": "files", "files": 214, "damaged": 3}])
+        self.assertIn("Asked for", entry.detail)
+        # A broken container: the other kind of warning.
+        entry = self.make_plan(force={MKW}, damaged={MKW: {"result": "damaged", "files": 0, "damaged": 0}})[MKW]
+        self.assertEqual(entry.warnings, [{"kind": "container", "files": 0, "damaged": 0}])
+        # Forced without damage: no warning, and no --allow-damaged either.
+        entry = self.make_plan(force={MKW})[MKW]
+        self.assertEqual((entry.reasons, entry.warnings), (["forced", "new"], []))
 
 
 

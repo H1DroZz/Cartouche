@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from .i18n import t
+from . import force
 
 
 def write(folder: Path, head: str, built: list, failed: list, stopped: bool, notes: list, waiting: int, duration: float,
@@ -27,6 +28,8 @@ def write(folder: Path, head: str, built: list, failed: list, stopped: bool, not
         lines.append(f"- **{entry.game.display_name}** (`{entry.title_id}`): {build.ipa}, {t('report.version', version=build.version or '?')}, {int(build.duration // 60)} min")
         if entry.detail:
             lines.append(f"  - {entry.detail}")
+        for line in force.report_lines(entry):
+            lines.append(f"  - {line}")
     if not built:
         lines.append(t("report.none"))
     lines.append("")
@@ -36,6 +39,8 @@ def write(folder: Path, head: str, built: list, failed: list, stopped: bool, not
         for entry, error, log in failed:
             lines.append(f"- **{entry.game.display_name}** (`{entry.title_id}`): {error}")
             lines.append(f"  - {t('report.log', path=log)}")
+            for line in force.report_lines(entry):
+                lines.append(f"  - {line}")
         lines.append("")
     if mac_built or mac_failed:
         lines.append(f"## {t('report.mac')}")

@@ -147,6 +147,11 @@ final class AppModel: ObservableObject {
     /// A build asked for that holds games no Mac built: it waits for the
     /// player's answer (ContentView).
     @Published var askUnbuilt: UnbuiltAsk?
+    /// A build of games whose NUP was found damaged asks first, listing the
+    /// warnings (api nup-warnings): "Build anyway" builds them once, with
+    /// --allow-damaged (force.py; the flag is one-shot, consumed by the
+    /// build). Presented over the game's sheet (GameDetailView).
+    @Published var askDamaged: DamagedAsk?
     @Published private(set) var loadingStorage = false
     private let storageRun = SharedRun<Void>()
     @Published private(set) var cleaning = false
@@ -503,6 +508,45 @@ final class AppModel: ObservableObject {
         }.joined(separator: "\n")
     }
 
+    /// A build of games whose NUP was found damaged, waiting for the
+    /// player's answer: the sheet lists each NUP's warnings (api
+    /// nup-warnings), and "Build anyway" builds them once, forced.
+    struct DamagedAsk: Identifiable {
+        let id = UUID()
+        /// As build() was asked: the games (what is due when empty), and FORCE.
+        let games: [String]
+        let force: Bool
+        let damaged: [Game]
+
+        var title: String {
+                               : trf("force.buildTheseGamesAnyway", "Build these %@ games anyway?", "\(damaged.count)")
+        }
+    }
+
+    /// Of GAMES (what is due when empty), those whose NUP was found damaged:
+    /// a build of them needs the explicit "Build anyway" first.
+    func damagedAmong(_ games: [String]) -> [Game] {
+        let asked = games.isEmpty ? dueOutsideBatch.map(\.titleID) : games
+        return asked.compactMap { titleID in
+            guard let game = library?.game(titleID), game.check?.state == .damaged else { return nil }
+            return game
+        }
+    }
+
+    /// The "Build anyway…" button of a damaged NUP's card (NupCheckCard):
+    /// asks first, listing the warnings, then builds with FORCE once the
+    /// player confirms.
+    func askToBuildAnyway(_ games: [String], force: Bool = true) {
+        let damaged = damagedAmong(games)
+        guard !damaged.isEmpty else {
+            build(games, force: force, confirmed: true)
+            return
+        }
+        if selection == nil { selection = damaged[0].titleID }
+        askDamaged = DamagedAsk(games: games, force: force, damaged: damaged)
+        showMainWindow()
+    }
+
     /// Builds GAMES (what is due when empty), again with FORCE. While a batch
     /// runs, or starts, they wait their turn in it, built after its own games.
     /// Games no Mac built are asked about first, unless CONFIRMED.
@@ -521,6 +565,15 @@ final class AppModel: ObservableObject {
                 showMainWindow()
                 return
             }
+        }
+        if !confirmed, let damaged = damagedAmong(games), !damaged.isEmpty {
+            // A damaged NUP is built only after the player confirms, the
+            // warnings listed (GameDetailView's sheet); CONFIRMED comes back
+            // here with FORCE.
+            if selection == nil { selection = damaged[0].titleID }
+            askDamaged = DamagedAsk(games: games, force: force, damaged: damaged)
+            showMainWindow()
+            return
         }
         if status?.running == true || starting != nil || enqueueing {
             let wanted = games.isEmpty ? dueOutsideBatch.map(\.titleID) : games.filter { progress($0) == nil }

@@ -711,6 +711,68 @@ class Failures(EndToEnd):
         self.built(self.app.finish(self.app.build()), COMET)
 
 
+class ForceBuild(Failures):
+    """A NUP found damaged is built no longer; asked for explicitly
+    (« Compiler quand même »), it is built once with nxnative's
+    --allow-damaged, its warnings in the plan, the batch's log and the
+    report, and the flag consumed by that one attempt (force.py)."""
+
+    def mark_damaged(self, result: str = "damaged", files: int = 3, damaged: int = 1) -> None:
+        """checks.json as the check of the NUP wrote it, as it is now."""
+        nup = self.world.sources / "Switch 2" / "Comet Rally.nup"
+        configs.write_json(self.world.home / "checks.json", {
+            "version": 1,
+            "files": {str(nup): {**checks.stamp(nup), "result": result, "files": files, "damaged": damaged,
+                                 "at": now_iso(), "commit": self.world.nxnative.head[:12], "time": time.time()}},
+            "now": None,
+        }, mode=0o644)
+
+    def test_a_damaged_nup_is_built_anyway_once_when_forced(self):
+        self.comet(damaged="v131072")
+        self.set_up()
+        self.mark_damaged()
+        game = self.app.game(COMET)
+        self.assertEqual((game["state"], game["reasons"], game["due"]), ("damaged", ["damaged"], False))
+        self.assertEqual(game["check"]["warnings"], [{"kind": "files", "files": 3, "damaged": 1}])
+        # The endpoint the app's sheet lists before the forced build.
+        answer = self.app.api("nup-warnings", COMET)
+        self.assertEqual((answer["state"], answer["warnings"]), ("damaged", [{"kind": "files", "files": 3, "damaged": 1}]))
+        # Without the force: nothing builds it.
+        status = self.app.finish(self.app.build())
+        self.assertEqual(status["games"], [])
+        # Forced: built, with --allow-damaged passed to nxnative, which packs
+        # the damaged files as they are and says so.
+        status = self.app.finish(self.app.build(COMET, force=True))
+        self.built(status, COMET)
+        self.assertEqual(self.app.progress(COMET, status)["reasons"], ["forced", "new"])
+        self.assertIn("--allow-damaged", self.world.inside(COMET)["args"])
+        log = sorted((self.world.home / "logs" / COMET).glob("*.log"))[-1].read_text()
+        self.assertIn("--allow-damaged", log.splitlines()[0])
+        self.assertIn("packed as they are (--allow-damaged)", log)
+        # The report says it was forced, with the warnings.
+        report = sorted((self.world.home / "reports").glob("*.md"))[-1].read_text()
+        self.assertIn("Asked for", report)
+        # One-shot: due again, and without the force asked again, left out.
+        self.world.nxnative.change_shared()
+        status = self.app.finish(self.app.build())
+        self.assertEqual(status["games"], [])
+        self.assertEqual(self.app.game(COMET)["reasons"], ["damaged"])
+        # Asked for explicitly again: built again, with the flag again.
+        status = self.app.finish(self.app.build(COMET, force=True))
+        self.built(status, COMET)
+        self.assertIn("--allow-damaged", self.world.inside(COMET)["args"])
+
+    def test_a_nup_never_checked_is_built_as_before(self):
+        # No verdict in checks.json: the NUP is built as it always was, and
+        # never given --allow-damaged without a force confirmed on warnings.
+        self.comet(damaged="v131072")
+        self.set_up()
+        status = self.app.finish(self.app.build())
+        game = self.failure(status, COMET, "failed", "damaged")
+        self.assertEqual(game["error"], t("cause.damaged", part=t("cause.damaged_update", version="v131072")))
+        log = sorted((self.world.home / "logs" / COMET).glob("*.log"))[-1].read_text()
+        self.assertNotIn("--allow-damaged", log.splitlines()[0])
+
 # ---- The games on this Mac ------------------------------------------------------------------
 
 

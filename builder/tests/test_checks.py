@@ -132,6 +132,7 @@ class NupChecks(Home):
         game = self.game(data)
         self.assertEqual((game["state"], game["reasons"], game["due"]), ("damaged", ["damaged"], False))
         self.assertEqual({k: game["check"][k] for k in ("state", "files", "damaged")}, {"state": "damaged", "files": 3, "damaged": 2})
+        self.assertEqual(game["check"]["warnings"], [{"kind": "files", "files": 3, "damaged": 2}])
         self.assertIn("2 of the 3 files", game["detail"])
         self.assertEqual(data["nup_checks"], 0)
         # Its log holds what nxnative said; the library and checks.json, numbers.
@@ -203,8 +204,16 @@ class NupChecks(Home):
     def test_asked_for_it_is_built_anyway(self):
         self.write(b"DAMAGED")
         self.check_now()
+        game = self.game(self.call("library"))
+        # The check carries the warnings a forced build lists (force.py).
+        self.assertEqual(game["check"]["warnings"], [{"kind": "files", "files": 3, "damaged": 1}])
         plan, _ = batch.run_due(batch.context(), python=PYTHON, check_tools=False, force={POKOPIA}, only={POKOPIA})
-        self.assertEqual([e.reasons for e in plan.to_build], [["forced", "new"]])
+        [entry] = [e for e in plan.to_build if e.title_id == POKOPIA]
+        self.assertEqual(entry.reasons, ["forced", "new"])
+        self.assertEqual(entry.warnings, [{"kind": "files", "files": 3, "damaged": 1}])
+        # One-shot: asked again without the force, the damaged NUP is left out.
+        plan, _ = batch.run_due(batch.context(), python=PYTHON, check_tools=False, only={POKOPIA})
+        self.assertEqual([e.title_id for e in plan.to_build], [])
 
     def test_a_batch_beginning_stops_the_check(self):
         """The batch has the disk to itself: the NUP being read is left, to

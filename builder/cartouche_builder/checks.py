@@ -47,7 +47,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from . import config as configs
-from . import library, toolchain
+from . import force, library, toolchain
 from . import status as statuses
 from .i18n import t
 from .paths import Paths
@@ -279,6 +279,9 @@ def states(paths: Paths, engine: Path, games, head: str) -> dict[str, dict]:
             "commit": (entry or {}).get("commit", ""),
             "log": str(log_of(paths, game.title_id)) if entry else "",
             "key": key(nup, mark),
+            # The warnings a forced build lists before it packs the NUP's
+            # damaged files as they are (force.py, api nup-warnings).
+            "warnings": force.warnings_of(entry),
         }
     return shown
 

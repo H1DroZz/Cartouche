@@ -30,6 +30,22 @@ struct GameDetailView: View {
                 if let check = game.check, check.state == .damaged {
                     NupCheckCard(game: game, check: check)
                 }
+                // Built anyway, forced (« Compiler quand même »): the plan's
+                // warnings of its NUP, which --allow-damaged packed as they are.
+                if game.reasons.contains("forced"), let warnings = game.check?.warnings, !warnings.isEmpty {
+                    Card(padding: 12) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(tr("force.builtAnyway", "Built anyway: --allow-damaged was passed to nxnative, its damaged files packed as they are"),
+                                  systemImage: "hammer.fill")
+                                .font(.callout)
+                            ForEach(warnings) { warning in
+                                Label(warning.text, systemImage: "exclamationmark.triangle.fill")
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
                 // Before its Build button: no Mac built it (Unbuilt.swift).
                 if game.canBuild, game.build == nil, let never = model.unbuilt[game.titleID] {
                     UnbuiltCard(game: never)
@@ -71,6 +87,11 @@ struct GameDetailView: View {
                 }
             }
             .padding(20)
+        }
+        // A build of a damaged NUP asks first, the warnings listed (AppModel).
+        .sheet(item: $model.askDamaged) { ask in
+            ForceDamagedSheet(ask: ask)
+                .environmentObject(model)
         }
     }
 
@@ -847,6 +868,56 @@ struct ProgressCard: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
+                }
+            }
+        }
+    }
+}
+
+/// The confirmation before a forced build of damaged NUPs (« Compiler
+/// quand même »): the warnings of each NUP's check, asked of the engine
+/// (`api nup-warnings`) as the sheet opens, and one build with FORCE,
+/// which passes --allow-damaged once (force.py).
+struct ForceDamagedSheet: View {
+    @EnvironmentObject private var model: AppModel
+    let ask: AppModel.DamagedAsk
+    @State private var warnings: [String: [NupWarning]] = [:]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(ask.title)
+                .font(.title3.weight(.semibold))
+            Text(tr("force.message", "Their NUPs are damaged: nxnative would stop on their files. Built anyway, the damaged files are packed as they are, and the game may not run well."))
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(ask.damaged) { game in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(game.name)
+                        .font(.headline)
+                    ForEach(warnings[game.titleID] ?? game.check?.warnings ?? []) { warning in
+                        Label(warning.text, systemImage: "exclamationmark.triangle.fill")
+                            .font(.callout)
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+            HStack(spacing: 12) {
+                Button(tr("common.cancel", "Cancel"), role: .cancel) { model.askDamaged = nil }
+                Spacer()
+                Button(tr("force.buildAnyway", "Build anyway")) {
+                    model.askDamaged = nil
+                    model.build(ask.games, force: true, confirmed: true)
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 380, maxWidth: 520)
+        .task {
+            guard let engine = model.engine else { return }
+            for game in ask.damaged {
+                if let answer = try? await engine.nupWarnings(game.titleID) {
+                    warnings[game.titleID] = answer.warnings
                 }
             }
         }

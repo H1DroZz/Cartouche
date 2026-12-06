@@ -97,7 +97,9 @@ def running(paths: Paths) -> int:
 def add(paths: Paths, title_ids: list[str], force: bool = False) -> bool:
     """Puts TITLE_IDS at the end of the queue of the batch running now, built
     even if up to date with FORCE. False, with nothing kept, when no batch
-    runs: the caller starts one."""
+    runs: the caller starts one. FORCE is one-shot (force.py): the batch that
+    takes the game consumes it with its one build attempt, success or
+    failure, and it never reaches another batch."""
     ids = [i.upper() for i in title_ids]
     with locked(paths):
         batch = running(paths)
@@ -146,7 +148,8 @@ def begin(paths: Paths, batch: int) -> None:
 def take(paths: Paths, batch: int) -> list[Asked]:
     """Under the lock: the games asked for of BATCH, the process of the batch
     running, which leave the queue. Those of another batch were asked for of
-    one that ended without taking them (its Mac stopped): they go too."""
+    one that ended without taking them (its Mac stopped): they go too.
+    Taking them consumes their one-shot FORCE (batch.Runner)."""
     data = read(paths)
     if not data["games"]:
         return []

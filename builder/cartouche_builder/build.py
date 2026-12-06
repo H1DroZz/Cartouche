@@ -76,6 +76,7 @@ class Result:
 
 def command(python: Path, script: Path, source: Path, work: Path, out: Path, keys: Path | None, language: str = "", keep_extracted: bool | None = None,
             platform: str = "ios", aoc: Path | None = None, gpus: str | None = None) -> list[str]:
+            platform: str = "ios", aoc: Path | None = None, gpus: str | None = None, allow_damaged: bool = False, extra_args: list[str] | None = None) -> list[str]:
     """nxnative's command line: the IPA (PLATFORM "ios", OUT an .ipa), or
     the game's Mac app ("mac-app", OUT an .app, macapps.py). KEEP_EXTRACTED
     None leaves nxnative's own choice (a checkout without --keep-extracted
@@ -96,6 +97,8 @@ def command(python: Path, script: Path, source: Path, work: Path, out: Path, key
         args += ["--aoc-dir", str(aoc)]
     if gpus and platform == "ios":
         args += ["--gpu", gpus]
+    if allow_damaged:
+        args.append("--allow-damaged")
     return args
 
 
